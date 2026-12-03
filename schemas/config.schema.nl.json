@@ -791,23 +791,8 @@
             },
             "windowCovering": {
               "title": "Raam Afsluiting (Rolluiken, jaloeziën)",
-              "type": "object",
+              "$ref": "#/$defs/doorAndWindowAccessory",
               "properties": {
-                "defaultState": {
-                  "title": "Standaard Status *",
-                  "type": "string",
-                  "oneOf": [
-                    { "title": "Gesloten", "enum": ["closed"] },
-                    { "title": "Open", "enum": ["open"] }
-                  ]
-                },
-                "transitionDuration": {
-                  "title": "Looptijd",
-                  "description": "Open & gesloten looptijd in seconden (standaard: 3 seconden)",
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 60
-                },
                 "hasHorizontalTilt": {
                   "title": "Horizontale Kanteling",
                   "description": "Jaloezieën hebben verstelbare horizontale lamellen",

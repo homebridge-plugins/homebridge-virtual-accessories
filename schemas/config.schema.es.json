@@ -791,23 +791,8 @@
             },
             "windowCovering": {
               "title": "Cortina/Persiana",
-              "type": "object",
+              "$ref": "#/$defs/doorAndWindowAccessory",
               "properties": {
-                "defaultState": {
-                  "title": "Estado Predeterminado *",
-                  "type": "string",
-                  "oneOf": [
-                    { "title": "Cerrado", "enum": ["closed"] },
-                    { "title": "Abierto", "enum": ["open"] }
-                  ]
-                },
-                "transitionDuration": {
-                  "title": "Duración de la Transición",
-                  "description": "Duración de la transición de apertura y cierre en segundos (predeterminado: 3 segundos)",
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 60
-                },
                 "hasHorizontalTilt": {
                   "title": "Inclinación Horizontal",
                   "description": "Las persianas tienen lamas horizontales ajustables",
