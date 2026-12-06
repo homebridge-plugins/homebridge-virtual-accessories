@@ -109,3 +109,23 @@ test('slats configuration validates swing mode and tilt angle', () => {
   assert.deepEqual(slatsConfiguration({ slatType: 'horizontal', defaultSwingMode: 'sometimes' }), [false, ['slats.defaultSwingMode']]);
   assert.deepEqual(slatsConfiguration({ slatType: 'horizontal', defaultTiltAngle: 95 }), [false, ['slats.defaultTiltAngle']]);
 });
+
+test('swing mode and tilt writes are announced once, by HAP, for the controller that made them', async (t) => {
+  const fixture = slats(t);
+  const accessory = fixture.create();
+  const controller = { id: 'controller' };
+
+  for (const [characteristic, value] of [[SwingMode, SwingMode.SWING_ENABLED], [TargetTiltAngle, 30]]) {
+    const written = accessory.service.getCharacteristic(characteristic);
+    const originators = [];
+    written.on('change', change => originators.push(change.originator));
+
+    await written.handleSetRequest(value, controller);
+
+    assert.deepEqual(originators, [controller]);
+    assert.equal(written.value, value);
+  }
+  assert.equal(accessory.getCurrentSlatState(), CurrentSlatState.SWINGING);
+  assert.equal(accessory.getCurrentTiltAngle(), 30);
+  assert.deepEqual(fixture.readState(), { SwingMode: SwingMode.SWING_ENABLED, TiltAngle: 30 });
+});
