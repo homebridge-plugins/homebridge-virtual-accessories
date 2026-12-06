@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { hap, persistedAccessory } from './helpers/persistedAccessory.js';
 
 const { WindowCovering } = await import('../dist/accessories/virtualAccessoryWindowCovering.js');
 const { WindowCoveringConfiguration } = await import('../dist/configuration/accessories/configurationWindowCovering.js');
 const { Utils } = await import('../dist/utils/utils.js');
+const { AccessoryConfiguration } = await import('../dist/configuration/configurationAccessory.js');
+const { deserialize } = await import('typeserializer');
 const {
+  CurrentPosition,
+  TargetPosition,
   CurrentHorizontalTiltAngle,
   TargetHorizontalTiltAngle,
   CurrentVerticalTiltAngle,
@@ -139,4 +144,76 @@ test('window covering validates default tilt angles only for enabled axes', () =
 
   // A stale default on a disabled axis is ignored
   assert.deepEqual(windowCoveringConfiguration({ hasVerticalTilt: false, defaultVerticalTiltAngle: 180 }), [true, []]);
+});
+
+test('tilting while the blinds move keeps the last completed position across a restart', async (t) => {
+  const fixture = windowCovering(t, { transitionDuration: 10, hasHorizontalTilt: true });
+  const covering = fixture.create();
+  covering.saveState();
+  assert.deepEqual(fixture.readState(), { Position: 0, HorizontalTiltAngle: 0 });
+
+  // Start opening, read an interim position, then tilt before the move completes
+  await covering.service.getCharacteristic(TargetPosition).handleSetRequest(100);
+  await delay(300);
+  const interimPosition = await covering.service.getCharacteristic(CurrentPosition).handleGetRequest();
+  assert.ok(interimPosition > 0 && interimPosition < 100, `interim position ${interimPosition}`);
+  await covering.service.getCharacteristic(TargetHorizontalTiltAngle).handleSetRequest(25);
+
+  assert.deepEqual(fixture.readState(), { Position: 0, HorizontalTiltAngle: 25 });
+
+  const restored = fixture.create();
+  assert.equal(restored.getCurrentPosition(), 0);
+  assert.equal(restored.getCurrentHorizontalTiltAngle(), 25);
+});
+
+test('the position is persisted with the tilt once the move completes', async (t) => {
+  const fixture = windowCovering(t, { transitionDuration: 1, hasHorizontalTilt: true });
+  const covering = fixture.create();
+
+  await covering.service.getCharacteristic(TargetHorizontalTiltAngle).handleSetRequest(-20);
+  await covering.service.getCharacteristic(TargetPosition).handleSetRequest(100);
+  await delay(1500);
+
+  assert.deepEqual(fixture.readState(), { Position: 100, HorizontalTiltAngle: -20 });
+});
+
+test('a tilt write is announced once, by HAP, for the controller that made it', async (t) => {
+  const fixture = windowCovering(t, { hasHorizontalTilt: true, hasVerticalTilt: true });
+  const covering = fixture.create();
+  const controller = { id: 'controller' };
+
+  for (const characteristic of [TargetHorizontalTiltAngle, TargetVerticalTiltAngle]) {
+    const target = covering.service.getCharacteristic(characteristic);
+    const originators = [];
+    target.on('change', change => originators.push(change.originator));
+
+    await target.handleSetRequest(40, controller);
+
+    assert.deepEqual(originators, [controller]);
+    assert.equal(target.value, 40);
+  }
+  assert.equal(covering.getCurrentHorizontalTiltAngle(), 40);
+  assert.equal(covering.getCurrentVerticalTiltAngle(), 40);
+  assert.deepEqual(fixture.readState(), { Position: 0, HorizontalTiltAngle: 40, VerticalTiltAngle: 40 });
+});
+
+test('tilt flags must be booleans in the deserialized config', () => {
+  const validate = windowCovering => deserialize(JSON.stringify({
+    accessoryID: '1234567',
+    accessoryName: 'Test accessory',
+    accessoryType: 'windowcovering',
+    windowCovering: { defaultState: 'closed', ...windowCovering },
+  }), AccessoryConfiguration).isValid();
+
+  assert.deepEqual(validate({ hasHorizontalTilt: true, hasVerticalTilt: false }), [true, []]);
+  assert.deepEqual(validate({}), [true, []]);
+  assert.deepEqual(validate({ hasHorizontalTilt: 'false' }), [false, ['windowCovering.hasHorizontalTilt']]);
+  assert.deepEqual(validate({ hasVerticalTilt: 'true' }), [false, ['windowCovering.hasVerticalTilt']]);
+});
+
+test('a non-boolean tilt flag does not enable tilt', (t) => {
+  const fixture = windowCovering(t, { hasHorizontalTilt: 'false', hasVerticalTilt: 'true' });
+  const covering = fixture.create();
+
+  assert.deepEqual(hasCharacteristics(covering), [false, false, false, false]);
 });

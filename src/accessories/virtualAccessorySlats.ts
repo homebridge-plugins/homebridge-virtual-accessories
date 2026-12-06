@@ -106,7 +106,8 @@ export class Slats extends Accessory {
   }
 
   async setSwingModeHandler(value: CharacteristicValue) {
-    const SwingMode: number = this.updateSwingMode(value as number);
+    // HAP commits the swing mode value once this handler returns
+    const SwingMode: number = value as number;
     this.log.info(`[${this.accessoryName}] Setting Swing Mode: ${Slats.getSwingModeName(SwingMode)}`);
 
     // Slats are swinging while swing mode is enabled, otherwise they are fixed
@@ -135,7 +136,8 @@ export class Slats extends Accessory {
   }
 
   async setTargetTiltAngleHandler(value: CharacteristicValue) {
-    const TargetTiltAngle: number = this.updateTargetTiltAngle(value as number);
+    // HAP commits the target value once this handler returns
+    const TargetTiltAngle: number = value as number;
     this.log.info(`[${this.accessoryName}] Setting Target Tilt Angle: ${TargetTiltAngle}°`);
 
     // Virtual slats tilt instantly
@@ -148,8 +150,10 @@ export class Slats extends Accessory {
   //
 
   protected getJsonState(): string {
+    // The swing mode is derived from the slat state, which is already updated when a swing mode write
+    // is saved, before HAP commits the SwingMode value itself
     const json = JSON.stringify({
-      [Slats.SWING_MODE_STORAGE_KEY]: this.getSwingMode(),
+      [Slats.SWING_MODE_STORAGE_KEY]: Slats.swingModeForSlatState(this.getCurrentSlatState()),
       [Slats.TILT_ANGLE_STORAGE_KEY]: this.getCurrentTiltAngle(),
     });
     return json;
@@ -173,6 +177,10 @@ export class Slats extends Accessory {
 
   private static slatStateForSwingMode(swingMode: number): number {
     return (swingMode === Slats.SWING_ENABLED) ? Slats.SWINGING : Slats.FIXED;
+  }
+
+  private static swingModeForSlatState(slatState: number): number {
+    return (slatState === Slats.SWINGING) ? Slats.SWING_ENABLED : Slats.SWING_DISABLED;
   }
 
   static getSlatTypeName(type: number): string {

@@ -31,7 +31,7 @@ export class WindowCovering extends PositionAccessory {
     // Initialize characteristics
 
     // Horizontal tilt (optional characteristics)
-    if (windowCoveringConfiguration.hasHorizontalTilt) {
+    if (windowCoveringConfiguration.hasHorizontalTilt === true) {
       let HorizontalTiltAngle: number = windowCoveringConfiguration.defaultHorizontalTiltAngle ?? WindowCovering.DEFAULT_TILT_ANGLE;
 
       const cachedHorizontalTiltAngle: number = accessoryState[WindowCovering.HORIZONTAL_TILT_STORAGE_KEY] as number;
@@ -48,7 +48,7 @@ export class WindowCovering extends PositionAccessory {
     }
 
     // Vertical tilt (optional characteristics)
-    if (windowCoveringConfiguration.hasVerticalTilt) {
+    if (windowCoveringConfiguration.hasVerticalTilt === true) {
       let VerticalTiltAngle: number = windowCoveringConfiguration.defaultVerticalTiltAngle ?? WindowCovering.DEFAULT_TILT_ANGLE;
 
       const cachedVerticalTiltAngle: number = accessoryState[WindowCovering.VERTICAL_TILT_STORAGE_KEY] as number;
@@ -66,7 +66,7 @@ export class WindowCovering extends PositionAccessory {
 
     // Last register handlers
 
-    if (windowCoveringConfiguration.hasHorizontalTilt) {
+    if (windowCoveringConfiguration.hasHorizontalTilt === true) {
       this.service.getCharacteristic(CharacteristicType.CurrentHorizontalTiltAngle)
         .onGet(this.getCurrentHorizontalTiltAngleHandler.bind(this));
 
@@ -75,7 +75,7 @@ export class WindowCovering extends PositionAccessory {
         .onGet(this.getTargetHorizontalTiltAngleHandler.bind(this));
     }
 
-    if (windowCoveringConfiguration.hasVerticalTilt) {
+    if (windowCoveringConfiguration.hasVerticalTilt === true) {
       this.service.getCharacteristic(CharacteristicType.CurrentVerticalTiltAngle)
         .onGet(this.getCurrentVerticalTiltAngleHandler.bind(this));
 
@@ -108,7 +108,8 @@ export class WindowCovering extends PositionAccessory {
   }
 
   async setTargetHorizontalTiltAngleHandler(value: CharacteristicValue) {
-    const TargetHorizontalTiltAngle: number = this.updateTargetHorizontalTiltAngle(value as number);
+    // HAP commits the target value once this handler returns
+    const TargetHorizontalTiltAngle: number = value as number;
     this.log.info(`[${this.accessoryName}] Setting Target Horizontal Tilt Angle: ${TargetHorizontalTiltAngle}°`);
 
     // Virtual blinds tilt instantly
@@ -137,7 +138,8 @@ export class WindowCovering extends PositionAccessory {
   }
 
   async setTargetVerticalTiltAngleHandler(value: CharacteristicValue) {
-    const TargetVerticalTiltAngle: number = this.updateTargetVerticalTiltAngle(value as number);
+    // HAP commits the target value once this handler returns
+    const TargetVerticalTiltAngle: number = value as number;
     this.log.info(`[${this.accessoryName}] Setting Target Vertical Tilt Angle: ${TargetVerticalTiltAngle}°`);
 
     // Virtual blinds tilt instantly
@@ -150,12 +152,17 @@ export class WindowCovering extends PositionAccessory {
   //
 
   protected getJsonState(): string {
-    const state = JSON.parse(super.getJsonState());
+    // The position is only persisted when a move completes. While the blinds are moving, keep the last
+    // persisted state so that saving a tilt change doesn't persist an interim position
+    const isMoving: boolean = (this.getPositionState() !== WindowCovering.STOPPED);
+    const state = isMoving ?
+      this.loadAccessoryState(this.storagePath) :
+      JSON.parse(super.getJsonState());
 
-    if (this.accessoryConfiguration.windowCovering.hasHorizontalTilt) {
+    if (this.accessoryConfiguration.windowCovering.hasHorizontalTilt === true) {
       state[WindowCovering.HORIZONTAL_TILT_STORAGE_KEY] = this.getCurrentHorizontalTiltAngle();
     }
-    if (this.accessoryConfiguration.windowCovering.hasVerticalTilt) {
+    if (this.accessoryConfiguration.windowCovering.hasVerticalTilt === true) {
       state[WindowCovering.VERTICAL_TILT_STORAGE_KEY] = this.getCurrentVerticalTiltAngle();
     }
 
