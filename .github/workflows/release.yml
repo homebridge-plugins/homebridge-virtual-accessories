@@ -112,7 +112,7 @@ jobs:
       needs.publish.result == 'success' &&
       github.event_name == 'release'
     with:
-      title: "Virtual Accessories for Homebridge Release"
+      title: ${{ github.event.release.prerelease && 'Virtual Accessories for Homebridge Beta Release' || 'Virtual Accessories for Homebridge Latest Release' }}
       description: |
         Version `v${{ needs.publish.outputs.npm_version }}`
       url: "https://github.com/homebridge-plugins/homebridge-virtual-accessories/releases/tag/v${{ needs.publish.outputs.npm_version }}"
