@@ -116,5 +116,6 @@ jobs:
       description: |
         Version `v${{ needs.publish.outputs.npm_version }}`
       url: "https://github.com/homebridge-plugins/homebridge-virtual-accessories/releases/tag/v${{ needs.publish.outputs.npm_version }}"
+      avatar_url: "https://raw.githubusercontent.com/homebridge-plugins/homebridge-virtual-accessories/latest/assets/icon/VirtualAccessories.png"
     secrets:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
