@@ -113,6 +113,7 @@ jobs:
       github.event_name == 'release'
     with:
       title: ${{ github.event.release.prerelease && 'Virtual Accessories for Homebridge Beta Release' || 'Virtual Accessories for Homebridge Latest Release' }}
+      color: '0xFFE87F'
       description: |
         Version `v${{ needs.publish.outputs.npm_version }}`
       url: "https://github.com/homebridge-plugins/homebridge-virtual-accessories/releases/tag/v${{ needs.publish.outputs.npm_version }}"
