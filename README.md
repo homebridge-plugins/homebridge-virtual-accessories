@@ -394,6 +394,7 @@ These are example configurations of the virtual accessories and provided for ref
 ### Heater/Cooler (Celsius)
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -409,11 +410,13 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 ### Heater/Cooler (Fahrenheit)
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -429,6 +432,7 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 > [!NOTE]
@@ -437,6 +441,7 @@ These are example configurations of the virtual accessories and provided for ref
 ### Humidifier/Dehumidifier
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -451,11 +456,13 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 ### Lightbulb
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -470,11 +477,13 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 ### Lightbulb (color)
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -489,6 +498,7 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 ### Lock
@@ -535,6 +545,7 @@ These are example configurations of the virtual accessories and provided for ref
 ### Security System
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -549,11 +560,13 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 ### Slats
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -569,6 +582,7 @@ These are example configurations of the virtual accessories and provided for ref
         }
     ],
     "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 > [!NOTE]
@@ -577,6 +591,7 @@ These are example configurations of the virtual accessories and provided for ref
 ### Speaker
 
 ```json
+{
     "name": "Virtual Accessories Platform",
     "devices": [
         {
@@ -588,6 +603,8 @@ These are example configurations of the virtual accessories and provided for ref
             }
         }
     ],
+    "platform": "VirtualAccessoriesForHomebridge"
+}
 ```
 
 > [!NOTE]
