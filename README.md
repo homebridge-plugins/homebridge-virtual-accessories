@@ -53,7 +53,7 @@ For Matter support, check out , [Virtual Matter Accessories For Homebridge](http
     - [Lock](#lock)
     - [Microphone](#microphone)
     - [Security System](#security-system)
-    - [Slat](#slat)
+    - [Slats](#slats)
     - [Speaker](#speaker)
     - [Television](#television)
     - [Valve](#valve)
@@ -117,7 +117,7 @@ Currently, these are the implemented virtual accessories:
 -   **Lock.** Allows you to create a virtual lock. Generates an Apple Home notification when the accessory's state changes. This will also create a HomeKey card in the Wallet app. This card is non-functional as it requires some piece of hardware to complete the loop. Also see the [note below](#issues-with-homekit) regarding issues with HomeKey.
 -   **Microphone.** Allows you to create a virtual microphone.
 -   **Security System.** Allows you to create a virtual security system. Generates am Apple Home notification when the accessory's state changes. The Security System can be put in a triggered state via a [webhook call](#webhook-service-configuration). A [webhook endpoint](#webhook-service-configuration) is also available for a panic alarm.
--   **Slat.** Allows you to create virtual horizontal or vertical slats with an adjustable tilt angle and swing mode.
+-   **Slats.** Allows you to create virtual horizontal or vertical slats with an adjustable tilt angle and swing mode.
 -   **Speaker.** Allows you to create a virtual speaker.
 -   **Television.** Allows you to create a virtual television.
 -   **Valve.** Allows you to create different types of virtual valves: generic, irrigation, shower head, or water faucet.
@@ -563,11 +563,7 @@ These are example configurations of the virtual accessories and provided for ref
 }
 ```
 
-### Slat
-
-The required `slatType` is `horizontal` or `vertical`. Swing mode and tilt angle are independent optional capabilities. Both `hasSwingMode` and `hasTiltAngle` default to `false` when omitted and must be JSON booleans.
-
-This example enables both capabilities:
+### Slats
 
 ```json
 {
@@ -575,7 +571,7 @@ This example enables both capabilities:
     "devices": [
         {
             "accessoryID": "1234567",
-            "accessoryName": "My Slat",
+            "accessoryName": "My Slats",
             "accessoryType": "slat",
             "accessoryIsStateful": true,
             "slat": {
@@ -591,38 +587,8 @@ This example enables both capabilities:
 }
 ```
 
-- With `hasSwingMode: true`, the accessory exposes Swing Mode and honors `defaultSwingMode` (`disabled` or `enabled`, default: `disabled`). The slats report `Swinging` while swing mode is enabled and `Fixed` otherwise.
-- With `hasTiltAngle: true`, the accessory exposes Current Tilt Angle and Target Tilt Angle. `defaultTiltAngle` is an optional whole number from `-90` to `90` degrees (default: `0`). Virtual slats tilt instantly.
-- If a capability is disabled or omitted, its optional characteristics are absent, including on cached accessories. Its default and stored values are ignored and it is excluded from subsequent state saves. Without swing mode, Current Slat State is always `Fixed`.
-- Stateful accessories restore values only for enabled capabilities. Non-stateful accessories use configured defaults. Slat Type and Current Slat State are always exposed.
-
-For a minimal accessory without either capability, use the following `slat` object in the device configuration:
-
-```json
-{
-    "slatType": "vertical"
-}
-```
-
-To enable swing mode alone, use:
-
-```json
-{
-    "slatType": "horizontal",
-    "hasSwingMode": true,
-    "defaultSwingMode": "enabled"
-}
-```
-
-To enable tilt alone, use:
-
-```json
-{
-    "slatType": "horizontal",
-    "hasTiltAngle": true,
-    "defaultTiltAngle": -45
-}
-```
+> [!NOTE]
+> The tilt angle is in degrees, from `-90` to `90`, and defaults to `0` if not specified. The slats report `Swinging` while swing mode is enabled and `Fixed` otherwise.
 
 ### Speaker
 
