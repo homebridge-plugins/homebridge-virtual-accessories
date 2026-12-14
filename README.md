@@ -162,45 +162,16 @@ You can install this plugin via the Homebridge UI or from the command line by ty
 npm install -g homebridge-virtual-accessories
 ```
 
-> [!IMPORTANT]
-> Virtual Accessories For Homebridge has dependencies on platform-native libraries, which get compiled for that particular platform at install time. Therefore you will need to make sure that the platform you are installing this plugin on has the necessary build tools available. The official Homebridge Docker image and the Homebridge Linux (apt) install, both provide all the necessary tools. If you are choosing to install on other platforms, you will require the appropriate technical skills to do the necessary installs. I have neither the capacity nor the hardware to test installs on every platform that Homebridge runs on. Below are platform specific installation notes, which I will update as users of this plugin report issues.
-
-> [!IMPORTANT]
-> If you **manually** upgrade or downgrade the Node.js version that Homebridge is running on, you may also need to upgrade or downgrade NPM to the version required by your new Node.js version (please refer to the [Quick Guide: Updating Node.js](https://github.com/justjam2013/homebridge-virtual-accessories/wiki/Quick-Guide:-Updating-Node.js#-table-of-contents) wiki entry). Then you will need to ensure that the platform-native library `raw-socket` is also updated. After updating Node.js (and NPM if needed), run the following commands before restarting Homebridge:
+> [!WARNING]
+> Virtual Accessories for Homebridge no longer uses the `raw-socket`platform-native library and has been migrated to an updated library that is precompiled for all of the major platforms.
+> You no longer need to have build tools installed. When the plugin installs or is updated, it will find the appropriate library and download it. **You no longer need to run the following command**:
 > ```
 > npm rebuild @justjam2013/raw-socket --update-binary
 > ```
-
-> [!CAUTION]
-> Due to Virtual Accessories For Homebridge using platform-native modules, when updating Node.js, if the `raw-socket` module is also not updated (see above), it may cause the plugin to fail to load and Homebridge to delete all of the plugin's accessories. It is therefore **strongly** recommended to toggle the `Keep Accessories Of Uninstalled Plugins` option to on, at least while performing updates. This setting is in the `Settings` screen, `Startup & Environment` section:
-> 
-> <img src="assets/keepaccessories.png" height="240" />
-
-### Docker
-
-If you are installing Virtual Accessories For Homebridge in the Homebridge Docker image, you will need to add the following lines to `config/startup.sh`:
-
-```
-npm rebuild @justjam2013/raw-socket --update-binary
-```
-
-This will rebuild the library every time the container is restarted, but it ensures that if the version of Node.js is updated in the Docker image, the platform-native library `raw-socket` will also be updated after the container starts up.
-
-### MacOS
-
-If you are installing Virtual Accessories For Homebridge in a Homebridge instance running on macOS, you will need to ensure that Xcode or the Xcode Command Line Tools are installed. To install Xcode or the Xcode Command Line Tools, use the following command:
-
-```
-xcode-select --install
-```
-
-### Synology
-
-If you are installing Virtual Accessories For Homebridge in a Homebridge instance running on Synology DSM, you will need to ensure that a build toolchain is installed.
-
-This document provides steps for installing the Entware toolchain and other needed packages: [DSM 7: Enable Compiling Of Native Modules](https://github.com/homebridge/homebridge-syno-spk/wiki/DSM-7:-Enable-Compiling-Of-Native-Modules).
-
-The [Synology DSM 7.2.2 Developer Guide](https://help.synology.com/developer-guide/getting_started/system_requirement.html) provides information to setup the build tools for Synology DSM platforms.
+> If you are running Homebridge in Docker, **you no longer need the following line** in `config/startup.sh`:
+> ```
+> npm rebuild @justjam2013/raw-socket --update-binary
+> ```
 
 <span align="right">
   <h6>
@@ -369,7 +340,6 @@ These are example configurations of the virtual accessories and provided for ref
 }
 ```
 
-
 ### Garage Door
 
 ```json
@@ -436,7 +406,7 @@ These are example configurations of the virtual accessories and provided for ref
 ```
 
 > [!NOTE]
-> Internally HomeKit stores temperature values in Celsius and converts to Fahrenheit on the fly, so when values like 70ºF, you may see values displayed like 70.1ºF or 69.9ºF due to conversions between temperature scales. This is unavoidable.
+> Internally HomeKit stores temperature values in Celsius and converts to Fahrenheit on the fly, so for values like 70ºF, you may see values displayed like 70.1ºF or 69.9ºF due to conversions between temperature scales. This is unavoidable.
 
 ### Humidifier/Dehumidifier
 
@@ -588,7 +558,7 @@ These are example configurations of the virtual accessories and provided for ref
 ```
 
 > [!NOTE]
-> The tilt angle is in degrees, from `-90` to `90`, and defaults to `0` if not specified. The slats report `Swinging` while swing mode is enabled and `Fixed` otherwise.
+> The tilt angle is in degrees, from `-90` to `90`, and defaults to `0` if not specified.
 
 ### Speaker
 
