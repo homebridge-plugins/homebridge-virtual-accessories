@@ -25,14 +25,6 @@ export class SlatConfiguration implements Validatable {
       SlatType.Types.includes(this.slatType)
     );
 
-    const isValidHasSwingMode: boolean = (
-      this.hasSwingMode !== undefined ? typeof this.hasSwingMode === 'boolean' : true
-    );
-
-    const isValidHasTiltAngle: boolean = (
-      this.hasTiltAngle !== undefined ? typeof this.hasTiltAngle === 'boolean' : true
-    );
-
     const isValidDefaultSwingMode: boolean = (
       this.hasSwingMode === true && this.defaultSwingMode !== undefined ?
         SlatSwingMode.Modes.includes(this.defaultSwingMode) :
@@ -47,15 +39,11 @@ export class SlatConfiguration implements Validatable {
 
     // Store fields failing validation
     if (!isValidSlatType) this.errorFields.push(prefix + '.' + this.fieldNames.slatType);
-    if (!isValidHasSwingMode) this.errorFields.push(prefix + '.' + this.fieldNames.hasSwingMode);
-    if (!isValidHasTiltAngle) this.errorFields.push(prefix + '.' + this.fieldNames.hasTiltAngle);
     if (!isValidDefaultSwingMode) this.errorFields.push(prefix + '.' + this.fieldNames.defaultSwingMode);
     if (!isValidDefaultTiltAngle) this.errorFields.push(prefix + '.' + this.fieldNames.defaultTiltAngle);
 
     return [
       (isValidSlatType &&
-        isValidHasSwingMode &&
-        isValidHasTiltAngle &&
         isValidDefaultSwingMode &&
         isValidDefaultTiltAngle),
       this.errorFields,

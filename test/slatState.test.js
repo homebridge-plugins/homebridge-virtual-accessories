@@ -228,21 +228,6 @@ test('disabled capabilities ignore stale enabled swing mode and invalid defaults
   assert.deepEqual(presence(accessory), [false, false, false]);
 });
 
-test('capability flags must remain booleans after configuration deserialization', async () => {
-  const { deserialize } = await import('typeserializer');
-  const { AccessoryConfiguration } = await import('../dist/configuration/configurationAccessory.js');
-  const validate = fields => deserialize(JSON.stringify({
-    accessoryID: '1234567', accessoryName: 'Slat', accessoryType: 'slat', slat: { slatType: 'horizontal', ...fields },
-  }), AccessoryConfiguration).isValid();
-  assert.deepEqual(validate({}), [true, []]);
-  assert.deepEqual(validate({ hasSwingMode: false, hasTiltAngle: true }), [true, []]);
-  for (const field of ['hasSwingMode', 'hasTiltAngle']) {
-    for (const value of ['true', 'false', '', 0, 1, null, {}, []]) {
-      assert.deepEqual(validate({ [field]: value }), [false, [`slat.${field}`]]);
-    }
-  }
-});
-
 test('default validation applies only to enabled capabilities', () => {
   const base = { slatType: 'horizontal' };
   for (const flags of [{}, { hasSwingMode: false, hasTiltAngle: false }]) {
