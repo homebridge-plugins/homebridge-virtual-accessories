@@ -51,7 +51,7 @@ export class Slat extends Accessory {
 
     // Update the initial state of the accessory
     this.setSlatType(SlatType);
-    this.setCurrentSlatState(slatConfiguration.hasSwingMode === true ? Slat.slatStateForSwingMode(SwingMode) : Slat.FIXED);
+    this.setCurrentSlatState((SwingMode === Slat.SWING_ENABLED) ? Slat.SWINGING : Slat.FIXED);
     if (slatConfiguration.hasSwingMode === true) {
       // Cached services may still have the previous instance's write handler.
       this.service.getCharacteristic(CharacteristicType.SwingMode).removeOnSet();
@@ -137,7 +137,7 @@ export class Slat extends Accessory {
     this.log.info(`[${this.accessoryName}] Setting Swing Mode: ${Slat.getSwingModeName(SwingMode)}`);
 
     // Slats are swinging while swing mode is enabled, otherwise they are fixed
-    const CurrentSlatState: number = this.updateCurrentSlatState(Slat.slatStateForSwingMode(SwingMode));
+    const CurrentSlatState: number = this.updateCurrentSlatState((SwingMode === Slat.SWING_ENABLED) ? Slat.SWINGING : Slat.FIXED);
     this.log.info(`[${this.accessoryName}] Setting Current Slat State: ${Slat.getSlatStateName(CurrentSlatState)}`);
 
     this.saveState();
@@ -180,7 +180,7 @@ export class Slat extends Accessory {
     // is saved, before HAP commits the SwingMode value itself
     const state: Record<string, number> = {};
     if (this.accessoryConfiguration.slat.hasSwingMode === true) {
-      state[Slat.SWING_MODE_STORAGE_KEY] = Slat.swingModeForSlatState(this.getCurrentSlatState());
+      state[Slat.SWING_MODE_STORAGE_KEY] = (this.getCurrentSlatState() === Slat.SWINGING) ? Slat.SWING_ENABLED : Slat.SWING_DISABLED;
     }
     if (this.accessoryConfiguration.slat.hasTiltAngle === true) {
       state[Slat.TILT_ANGLE_STORAGE_KEY] = this.getCurrentTiltAngle();
@@ -203,14 +203,6 @@ export class Slat extends Accessory {
 
   static get SWING_DISABLED(): number { return CharacteristicType.SwingMode.SWING_DISABLED; }
   static get SWING_ENABLED(): number  { return CharacteristicType.SwingMode.SWING_ENABLED; }
-
-  private static slatStateForSwingMode(swingMode: number): number {
-    return (swingMode === Slat.SWING_ENABLED) ? Slat.SWINGING : Slat.FIXED;
-  }
-
-  private static swingModeForSlatState(slatState: number): number {
-    return (slatState === Slat.SWINGING) ? Slat.SWING_ENABLED : Slat.SWING_DISABLED;
-  }
 
   static getSlatTypeName(type: number): string {
     let name: string;
