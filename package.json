@@ -12,13 +12,13 @@
       "url": "https://ko-fi.com/justjam2013"
     }
   ],
-  "homepage": "https://github.com/justjam2013/homebridge-virtual-accessories#readme",
+  "homepage": "https://github.com/homebridge-plugins/homebridge-virtual-accessories#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/justjam2013/homebridge-virtual-accessories.git"
+    "url": "https://github.com/homebridge-plugins/homebridge-virtual-accessories.git"
   },
   "bugs": {
-    "url": "https://github.com/justjam2013/homebridge-virtual-accessories/issues"
+    "url": "https://github.com/homebridge-plugins/homebridge-virtual-accessories/issues"
   },
   "keywords": [
     "homebridge",
