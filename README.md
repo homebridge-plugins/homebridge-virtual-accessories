@@ -164,7 +164,7 @@ npm install -g homebridge-virtual-accessories
 
 > [!WARNING]
 > Virtual Accessories for Homebridge no longer uses the `raw-socket`platform-native library and has been migrated to an updated library that is precompiled for all of the major platforms.
-> You no longer need to have build tools installed. When the plugin installs or is updated, it will find the appropriate library and download it. **You no longer need to run the following command**:
+> You no longer need to have build tools installed. When the plugin is installed or is updated, it will find the appropriate library and download it. **You no longer need to run the following command**:
 > ```
 > npm rebuild @justjam2013/raw-socket --update-binary
 > ```
