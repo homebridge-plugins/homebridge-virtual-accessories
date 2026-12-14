@@ -23,45 +23,43 @@ export class WindowCovering extends PositionAccessory {
   ) {
     super(platform, accessory, accessoryConfiguration, ServiceType.WindowCovering);
 
+    let HorizontalTiltAngle: number = WindowCovering.DEFAULT_TILT_ANGLE;
+    let VerticalTiltAngle: number = WindowCovering.DEFAULT_TILT_ANGLE;
+
+    // First configure the device based on the accessory details
     const windowCoveringConfiguration = this.accessoryConfiguration.windowCovering;
+    if (windowCoveringConfiguration.hasHorizontalTilt === true) {
+      HorizontalTiltAngle = windowCoveringConfiguration.defaultHorizontalTiltAngle ?? WindowCovering.DEFAULT_TILT_ANGLE;
+    }
+    if (windowCoveringConfiguration.hasVerticalTilt === true) {
+      VerticalTiltAngle = windowCoveringConfiguration.defaultVerticalTiltAngle ?? WindowCovering.DEFAULT_TILT_ANGLE;
+    }
 
     // If the accessory is stateful retrieve stored state
-    const accessoryState = this.accessoryConfiguration.accessoryIsStateful ? this.loadAccessoryState(this.storagePath) : {};
-
-    // Initialize characteristics
-
-    // Horizontal tilt (optional characteristics)
-    if (windowCoveringConfiguration.hasHorizontalTilt === true) {
-      let HorizontalTiltAngle: number = windowCoveringConfiguration.defaultHorizontalTiltAngle ?? WindowCovering.DEFAULT_TILT_ANGLE;
-
+    if (this.accessoryConfiguration.accessoryIsStateful) {
+      const accessoryState = this.loadAccessoryState(this.storagePath);
       const cachedHorizontalTiltAngle: number = accessoryState[WindowCovering.HORIZONTAL_TILT_STORAGE_KEY] as number;
-      if (cachedHorizontalTiltAngle !== undefined) {
+      const cachedVerticalTiltAngle: number = accessoryState[WindowCovering.VERTICAL_TILT_STORAGE_KEY] as number;
+
+      if (windowCoveringConfiguration.hasHorizontalTilt === true && cachedHorizontalTiltAngle !== undefined) {
         HorizontalTiltAngle = cachedHorizontalTiltAngle;
       }
+      if (windowCoveringConfiguration.hasVerticalTilt === true && cachedVerticalTiltAngle !== undefined) {
+        VerticalTiltAngle = cachedVerticalTiltAngle;
+      }
+    }
 
+    // Update the initial state of the accessory
+    if (windowCoveringConfiguration.hasHorizontalTilt === true) {
+      // Cached services may still have the previous instance's write handler.
+      this.service.getCharacteristic(CharacteristicType.TargetHorizontalTiltAngle).removeOnSet();
       this.setCurrentHorizontalTiltAngle(HorizontalTiltAngle);
       this.setTargetHorizontalTiltAngle(HorizontalTiltAngle);
     }
-    else {
-      this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.CurrentHorizontalTiltAngle));
-      this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.TargetHorizontalTiltAngle));
-    }
-
-    // Vertical tilt (optional characteristics)
     if (windowCoveringConfiguration.hasVerticalTilt === true) {
-      let VerticalTiltAngle: number = windowCoveringConfiguration.defaultVerticalTiltAngle ?? WindowCovering.DEFAULT_TILT_ANGLE;
-
-      const cachedVerticalTiltAngle: number = accessoryState[WindowCovering.VERTICAL_TILT_STORAGE_KEY] as number;
-      if (cachedVerticalTiltAngle !== undefined) {
-        VerticalTiltAngle = cachedVerticalTiltAngle;
-      }
-
+      this.service.getCharacteristic(CharacteristicType.TargetVerticalTiltAngle).removeOnSet();
       this.setCurrentVerticalTiltAngle(VerticalTiltAngle);
       this.setTargetVerticalTiltAngle(VerticalTiltAngle);
-    }
-    else {
-      this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.CurrentVerticalTiltAngle));
-      this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.TargetVerticalTiltAngle));
     }
 
     // Last register handlers
@@ -74,6 +72,14 @@ export class WindowCovering extends PositionAccessory {
         .onSet(this.setTargetHorizontalTiltAngleHandler.bind(this))
         .onGet(this.getTargetHorizontalTiltAngleHandler.bind(this));
     }
+    else {
+      if (this.service.testCharacteristic(CharacteristicType.CurrentHorizontalTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.CurrentHorizontalTiltAngle));
+      }
+      if (this.service.testCharacteristic(CharacteristicType.TargetHorizontalTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.TargetHorizontalTiltAngle));
+      }
+    }
 
     if (windowCoveringConfiguration.hasVerticalTilt === true) {
       this.service.getCharacteristic(CharacteristicType.CurrentVerticalTiltAngle)
@@ -82,6 +88,14 @@ export class WindowCovering extends PositionAccessory {
       this.service.getCharacteristic(CharacteristicType.TargetVerticalTiltAngle)
         .onSet(this.setTargetVerticalTiltAngleHandler.bind(this))
         .onGet(this.getTargetVerticalTiltAngleHandler.bind(this));
+    }
+    else {
+      if (this.service.testCharacteristic(CharacteristicType.CurrentVerticalTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.CurrentVerticalTiltAngle));
+      }
+      if (this.service.testCharacteristic(CharacteristicType.TargetVerticalTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.TargetVerticalTiltAngle));
+      }
     }
   }
 

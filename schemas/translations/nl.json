@@ -237,5 +237,7 @@
   "Vertical": "Verticaal",
   "Default Swing Mode": "Standaard Zwenkmodus",
   "Disabled": "Uitgeschakeld",
-  "Default Tilt Angle": "Standaard Kantelhoek"
+  "Default Tilt Angle": "Standaard Kantelhoek",
+  "Has Swing Mode": "Heeft Zwenkmodus",
+  "Has Tilt Angle": "Heeft Kantelhoek"
 }

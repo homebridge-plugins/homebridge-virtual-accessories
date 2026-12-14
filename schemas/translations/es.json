@@ -237,5 +237,7 @@
   "Vertical": "Vertical",
   "Default Swing Mode": "Modo de Oscilación Predeterminado",
   "Disabled": "Deshabilitado",
-  "Default Tilt Angle": "Ángulo de Inclinación Predeterminado"
+  "Default Tilt Angle": "Ángulo de Inclinación Predeterminado",
+  "Has Swing Mode": "Tiene Modo de Oscilación",
+  "Has Tilt Angle": "Tiene Ángulo de Inclinación"
 }

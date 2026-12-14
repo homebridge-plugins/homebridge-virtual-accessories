@@ -572,11 +572,13 @@ These are example configurations of the virtual accessories and provided for ref
         {
             "accessoryID": "1234567",
             "accessoryName": "My Slats",
-            "accessoryType": "slats",
+            "accessoryType": "slat",
             "accessoryIsStateful": true,
-            "slats": {
+            "slat": {
                 "slatType": "horizontal",
+                "hasSwingMode": true,
                 "defaultSwingMode": "disabled",
+                "hasTiltAngle": true,
                 "defaultTiltAngle": 0
             }
         }

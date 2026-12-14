@@ -8,9 +8,11 @@ import { Utils } from '../../utils/utils.js';
 /**
  * 
  */
-export class SlatsConfiguration implements Validatable {
+export class SlatConfiguration implements Validatable {
   slatType!: string;
+  hasSwingMode: boolean = false;
   defaultSwingMode!: string;
+  hasTiltAngle: boolean = false;
   defaultTiltAngle!: number;
 
   private errorFields: string[] = [];
@@ -24,13 +26,13 @@ export class SlatsConfiguration implements Validatable {
     );
 
     const isValidDefaultSwingMode: boolean = (
-      this.defaultSwingMode !== undefined ?
+      this.hasSwingMode === true && this.defaultSwingMode !== undefined ?
         SlatSwingMode.Modes.includes(this.defaultSwingMode) :
         true
     );
 
     const isValidDefaultTiltAngle: boolean = (
-      this.defaultTiltAngle !== undefined ?
+      this.hasTiltAngle === true && this.defaultTiltAngle !== undefined ?
         Utils.isTiltAngle(this.defaultTiltAngle) :
         true
     );

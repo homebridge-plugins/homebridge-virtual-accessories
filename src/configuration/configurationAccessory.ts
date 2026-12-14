@@ -17,7 +17,7 @@ import { LightbulbConfiguration } from './accessories/configurationLightbulb.js'
 import { LockConfiguration } from './accessories/configurationLock.js';
 import { MicrophoneConfiguration } from './accessories/configurationMicrophone.js';
 import { SecuritySystemConfiguration } from './accessories/configurationSecuritySystem.js';
-import { SlatsConfiguration } from './accessories/configurationSlats.js';
+import { SlatConfiguration } from './accessories/configurationSlat.js';
 import { SpeakerConfiguration } from './accessories/configurationSpeaker.js';
 import { SwitchConfiguration } from './accessories/configurationSwitch.js';
 import { TelevisionConfiguration } from './accessories/configurationTelevision.js';
@@ -114,9 +114,9 @@ export class AccessoryConfiguration {
   @Type(SecuritySystemConfiguration)
     securitySystem!: SecuritySystemConfiguration;
 
-  // Slats
-  @Type(SlatsConfiguration)
-    slats!: SlatsConfiguration;
+  // Slat
+  @Type(SlatConfiguration)
+    slat!: SlatConfiguration;
 
   // Speaker
   @Type(SpeakerConfiguration)
@@ -273,8 +273,8 @@ export class AccessoryConfiguration {
       return this.isErrorless(this.microphone, this.fieldNames.microphone!);
     case AccessoryType.SecuritySystem:
       return this.isErrorless(this.securitySystem, this.fieldNames.securitySystem!);
-    case AccessoryType.Slats:
-      return this.isErrorless(this.slats, this.fieldNames.slats!);
+    case AccessoryType.Slat:
+      return this.isErrorless(this.slat, this.fieldNames.slat!);
     case AccessoryType.Speaker:
       this.category = Categories.SPEAKER;
       return this.isErrorless(this.speaker, this.fieldNames.speaker!);

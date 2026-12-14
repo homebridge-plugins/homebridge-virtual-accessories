@@ -217,3 +217,62 @@ test('a non-boolean tilt flag does not enable tilt', (t) => {
 
   assert.deepEqual(hasCharacteristics(covering), [false, false, false, false]);
 });
+
+for (const [label, flags] of [
+  ['horizontal', { hasHorizontalTilt: true, hasVerticalTilt: false }],
+  ['vertical', { hasHorizontalTilt: false, hasVerticalTilt: true }],
+  ['both', { hasHorizontalTilt: true, hasVerticalTilt: true }],
+]) {
+  for (const stateful of [false, true]) {
+    test(`cached ${label} tilt initialization does not invoke stale write handlers (${stateful ? 'stateful' : 'non-stateful'})`, async (t) => {
+      const fixture = windowCovering(t, {
+        hasHorizontalTilt: true, hasVerticalTilt: true,
+        defaultHorizontalTiltAngle: 10, defaultVerticalTiltAngle: -10,
+      }, stateful);
+      const covering = fixture.create();
+      await covering.service.getCharacteristic(TargetHorizontalTiltAngle).handleSetRequest(35);
+      await covering.service.getCharacteristic(TargetVerticalTiltAngle).handleSetRequest(-45);
+
+      let staleWrites = 0;
+      for (const characteristic of [TargetHorizontalTiltAngle, TargetVerticalTiltAngle]) {
+        covering.service.getCharacteristic(characteristic).onSet(() => { staleWrites++; });
+      }
+      const configuration = {
+        ...fixture.config,
+        windowCovering: { ...fixture.config.windowCovering, ...flags, defaultHorizontalTiltAngle: 20, defaultVerticalTiltAngle: -20 },
+      };
+      const restored = new WindowCovering(covering.platform, covering.accessory, configuration);
+      t.after(() => restored.transitionTimer.stop());
+      await delay(0);
+
+      assert.equal(staleWrites, 0, 'initialization must not dispatch cached tilt write handlers');
+      assert.equal(restored.service, covering.service);
+      assert.deepEqual(hasCharacteristics(restored), [flags.hasHorizontalTilt, flags.hasHorizontalTilt, flags.hasVerticalTilt, flags.hasVerticalTilt]);
+      const controller = { id: 'cached-controller' };
+      for (const [enabled, current, target, initial, value] of [
+        [flags.hasHorizontalTilt, CurrentHorizontalTiltAngle, TargetHorizontalTiltAngle, stateful ? 35 : 20, 55],
+        [flags.hasVerticalTilt, CurrentVerticalTiltAngle, TargetVerticalTiltAngle, stateful ? -45 : -20, -55],
+      ]) {
+        if (!enabled) {
+          continue;
+        }
+        assert.equal(restored.service.getCharacteristic(current).value, initial);
+        const written = restored.service.getCharacteristic(target);
+        assert.equal(written.value, initial);
+        const originators = [];
+        written.on('change', change => originators.push(change.originator));
+        await written.handleSetRequest(value, controller);
+        assert.deepEqual(originators, [controller], 'HAP announces each incoming write once');
+        assert.equal(restored.service.getCharacteristic(current).value, value);
+      }
+      assert.equal(staleWrites, 0, 'replacement handlers must serve subsequent tilt writes');
+      if (stateful) {
+        assert.deepEqual(fixture.readState(), {
+          Position: 0,
+          ...(flags.hasHorizontalTilt ? { HorizontalTiltAngle: 55 } : {}),
+          ...(flags.hasVerticalTilt ? { VerticalTiltAngle: -55 } : {}),
+        });
+      }
+    });
+  }
+}

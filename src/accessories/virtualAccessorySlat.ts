@@ -5,9 +5,9 @@ import { AccessoryConfiguration } from '../configuration/configurationAccessory.
 import { Accessory } from './accessory.js';
 
 /**
- * Slats - Accessory implementation
+ * Slat - Accessory implementation
  */
-export class Slats extends Accessory {
+export class Slat extends Accessory {
 
   private static readonly DEFAULT_TILT_ANGLE: number = 0;   // degrees
 
@@ -21,38 +21,47 @@ export class Slats extends Accessory {
   ) {
     super(platform, accessory, accessoryConfiguration, ServiceType.Slats);
 
-    const slatsConfiguration = this.accessoryConfiguration.slats;
+    let SlatType: number = Slat.HORIZONTAL;
+    let SwingMode: number = Slat.SWING_DISABLED;
+    let TiltAngle: number = Slat.DEFAULT_TILT_ANGLE;
 
-    // Default state
-    const SlatType: number = (slatsConfiguration.slatType === 'vertical') ?
-      Slats.VERTICAL :
-      Slats.HORIZONTAL;
-    let SwingMode: number = (slatsConfiguration.defaultSwingMode === 'enabled') ?
-      Slats.SWING_ENABLED :
-      Slats.SWING_DISABLED;
-    let TiltAngle: number = slatsConfiguration.defaultTiltAngle ?? Slats.DEFAULT_TILT_ANGLE;
+    // First configure the device based on the accessory details
+    const slatConfiguration = this.accessoryConfiguration.slat;
+    SlatType = (slatConfiguration.slatType === 'vertical') ? Slat.VERTICAL : Slat.HORIZONTAL;
+    if (slatConfiguration.hasSwingMode === true) {
+      SwingMode = (slatConfiguration.defaultSwingMode === 'enabled') ? Slat.SWING_ENABLED : Slat.SWING_DISABLED;
+    }
+    if (slatConfiguration.hasTiltAngle === true) {
+      TiltAngle = slatConfiguration.defaultTiltAngle ?? Slat.DEFAULT_TILT_ANGLE;
+    }
 
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
+      const cachedSwingMode: number = accessoryState[Slat.SWING_MODE_STORAGE_KEY] as number;
+      const cachedTiltAngle: number = accessoryState[Slat.TILT_ANGLE_STORAGE_KEY] as number;
 
-      const cachedSwingMode: number = accessoryState[Slats.SWING_MODE_STORAGE_KEY] as number;
-      if (cachedSwingMode !== undefined) {
+      if (slatConfiguration.hasSwingMode === true && cachedSwingMode !== undefined) {
         SwingMode = cachedSwingMode;
       }
-
-      const cachedTiltAngle: number = accessoryState[Slats.TILT_ANGLE_STORAGE_KEY] as number;
-      if (cachedTiltAngle !== undefined) {
+      if (slatConfiguration.hasTiltAngle === true && cachedTiltAngle !== undefined) {
         TiltAngle = cachedTiltAngle;
       }
     }
 
     // Update the initial state of the accessory
     this.setSlatType(SlatType);
-    this.setSwingMode(SwingMode);
-    this.setCurrentSlatState(Slats.slatStateForSwingMode(SwingMode));
-    this.setCurrentTiltAngle(TiltAngle);
-    this.setTargetTiltAngle(TiltAngle);
+    this.setCurrentSlatState((SwingMode === Slat.SWING_ENABLED) ? Slat.SWINGING : Slat.FIXED);
+    if (slatConfiguration.hasSwingMode === true) {
+      // Cached services may still have the previous instance's write handler.
+      this.service.getCharacteristic(CharacteristicType.SwingMode).removeOnSet();
+      this.setSwingMode(SwingMode);
+    }
+    if (slatConfiguration.hasTiltAngle === true) {
+      this.service.getCharacteristic(CharacteristicType.TargetTiltAngle).removeOnSet();
+      this.setCurrentTiltAngle(TiltAngle);
+      this.setTargetTiltAngle(TiltAngle);
+    }
 
     // Last register handlers
 
@@ -62,16 +71,33 @@ export class Slats extends Accessory {
     this.service.getCharacteristic(CharacteristicType.CurrentSlatState)
       .onGet(this.getCurrentSlatStateHandler.bind(this));
 
-    this.service.getCharacteristic(CharacteristicType.SwingMode)
-      .onSet(this.setSwingModeHandler.bind(this))
-      .onGet(this.getSwingModeHandler.bind(this));
+    if (slatConfiguration.hasSwingMode === true) {
+      this.service.getCharacteristic(CharacteristicType.SwingMode)
+        .onSet(this.setSwingModeHandler.bind(this))
+        .onGet(this.getSwingModeHandler.bind(this));
+    }
+    else {
+      if (this.service.testCharacteristic(CharacteristicType.SwingMode)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.SwingMode));
+      }
+    }
 
-    this.service.getCharacteristic(CharacteristicType.CurrentTiltAngle)
-      .onGet(this.getCurrentTiltAngleHandler.bind(this));
+    if (slatConfiguration.hasTiltAngle === true) {
+      this.service.getCharacteristic(CharacteristicType.CurrentTiltAngle)
+        .onGet(this.getCurrentTiltAngleHandler.bind(this));
 
-    this.service.getCharacteristic(CharacteristicType.TargetTiltAngle)
-      .onSet(this.setTargetTiltAngleHandler.bind(this))
-      .onGet(this.getTargetTiltAngleHandler.bind(this));
+      this.service.getCharacteristic(CharacteristicType.TargetTiltAngle)
+        .onSet(this.setTargetTiltAngleHandler.bind(this))
+        .onGet(this.getTargetTiltAngleHandler.bind(this));
+    }
+    else {
+      if (this.service.testCharacteristic(CharacteristicType.CurrentTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.CurrentTiltAngle));
+      }
+      if (this.service.testCharacteristic(CharacteristicType.TargetTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.TargetTiltAngle));
+      }
+    }
   }
 
   //
@@ -82,7 +108,7 @@ export class Slats extends Accessory {
 
   async getSlatTypeHandler(): Promise<CharacteristicValue> {
     const SlatType: number = this.getSlatType();
-    this.log.debug(`[${this.accessoryName}] Getting Slat Type: ${Slats.getSlatTypeName(SlatType)}`);
+    this.log.debug(`[${this.accessoryName}] Getting Slat Type: ${Slat.getSlatTypeName(SlatType)}`);
 
     return SlatType;
   }
@@ -91,7 +117,7 @@ export class Slats extends Accessory {
 
   async getCurrentSlatStateHandler(): Promise<CharacteristicValue> {
     const CurrentSlatState: number = this.getCurrentSlatState();
-    this.log.debug(`[${this.accessoryName}] Getting Current Slat State: ${Slats.getSlatStateName(CurrentSlatState)}`);
+    this.log.debug(`[${this.accessoryName}] Getting Current Slat State: ${Slat.getSlatStateName(CurrentSlatState)}`);
 
     return CurrentSlatState;
   }
@@ -100,7 +126,7 @@ export class Slats extends Accessory {
 
   async getSwingModeHandler(): Promise<CharacteristicValue> {
     const SwingMode: number = this.getSwingMode();
-    this.log.debug(`[${this.accessoryName}] Getting Swing Mode: ${Slats.getSwingModeName(SwingMode)}`);
+    this.log.debug(`[${this.accessoryName}] Getting Swing Mode: ${Slat.getSwingModeName(SwingMode)}`);
 
     return SwingMode;
   }
@@ -108,11 +134,11 @@ export class Slats extends Accessory {
   async setSwingModeHandler(value: CharacteristicValue) {
     // HAP commits the swing mode value once this handler returns
     const SwingMode: number = value as number;
-    this.log.info(`[${this.accessoryName}] Setting Swing Mode: ${Slats.getSwingModeName(SwingMode)}`);
+    this.log.info(`[${this.accessoryName}] Setting Swing Mode: ${Slat.getSwingModeName(SwingMode)}`);
 
     // Slats are swinging while swing mode is enabled, otherwise they are fixed
-    const CurrentSlatState: number = this.updateCurrentSlatState(Slats.slatStateForSwingMode(SwingMode));
-    this.log.info(`[${this.accessoryName}] Setting Current Slat State: ${Slats.getSlatStateName(CurrentSlatState)}`);
+    const CurrentSlatState: number = this.updateCurrentSlatState((SwingMode === Slat.SWING_ENABLED) ? Slat.SWINGING : Slat.FIXED);
+    this.log.info(`[${this.accessoryName}] Setting Current Slat State: ${Slat.getSlatStateName(CurrentSlatState)}`);
 
     this.saveState();
   }
@@ -152,11 +178,14 @@ export class Slats extends Accessory {
   protected getJsonState(): string {
     // The swing mode is derived from the slat state, which is already updated when a swing mode write
     // is saved, before HAP commits the SwingMode value itself
-    const json = JSON.stringify({
-      [Slats.SWING_MODE_STORAGE_KEY]: Slats.swingModeForSlatState(this.getCurrentSlatState()),
-      [Slats.TILT_ANGLE_STORAGE_KEY]: this.getCurrentTiltAngle(),
-    });
-    return json;
+    const state: Record<string, number> = {};
+    if (this.accessoryConfiguration.slat.hasSwingMode === true) {
+      state[Slat.SWING_MODE_STORAGE_KEY] = (this.getCurrentSlatState() === Slat.SWINGING) ? Slat.SWING_ENABLED : Slat.SWING_DISABLED;
+    }
+    if (this.accessoryConfiguration.slat.hasTiltAngle === true) {
+      state[Slat.TILT_ANGLE_STORAGE_KEY] = this.getCurrentTiltAngle();
+    }
+    return JSON.stringify(state);
   }
 
   //
@@ -175,21 +204,13 @@ export class Slats extends Accessory {
   static get SWING_DISABLED(): number { return CharacteristicType.SwingMode.SWING_DISABLED; }
   static get SWING_ENABLED(): number  { return CharacteristicType.SwingMode.SWING_ENABLED; }
 
-  private static slatStateForSwingMode(swingMode: number): number {
-    return (swingMode === Slats.SWING_ENABLED) ? Slats.SWINGING : Slats.FIXED;
-  }
-
-  private static swingModeForSlatState(slatState: number): number {
-    return (slatState === Slats.SWINGING) ? Slats.SWING_ENABLED : Slats.SWING_DISABLED;
-  }
-
   static getSlatTypeName(type: number): string {
     let name: string;
 
     switch (type) {
     case undefined: { name = 'undefined'; break; }
-    case Slats.HORIZONTAL: { name = 'HORIZONTAL'; break; }
-    case Slats.VERTICAL: { name = 'VERTICAL'; break; }
+    case Slat.HORIZONTAL: { name = 'HORIZONTAL'; break; }
+    case Slat.VERTICAL: { name = 'VERTICAL'; break; }
     default: { name = type.toString(); }
     }
 
@@ -201,9 +222,9 @@ export class Slats extends Accessory {
 
     switch (state) {
     case undefined: { name = 'undefined'; break; }
-    case Slats.FIXED: { name = 'FIXED'; break; }
-    case Slats.JAMMED: { name = 'JAMMED'; break; }
-    case Slats.SWINGING: { name = 'SWINGING'; break; }
+    case Slat.FIXED: { name = 'FIXED'; break; }
+    case Slat.JAMMED: { name = 'JAMMED'; break; }
+    case Slat.SWINGING: { name = 'SWINGING'; break; }
     default: { name = state.toString(); }
     }
 
@@ -215,8 +236,8 @@ export class Slats extends Accessory {
 
     switch (mode) {
     case undefined: { name = 'undefined'; break; }
-    case Slats.SWING_DISABLED: { name = 'DISABLED'; break; }
-    case Slats.SWING_ENABLED: { name = 'ENABLED'; break; }
+    case Slat.SWING_DISABLED: { name = 'DISABLED'; break; }
+    case Slat.SWING_ENABLED: { name = 'ENABLED'; break; }
     default: { name = mode.toString(); }
     }
 
