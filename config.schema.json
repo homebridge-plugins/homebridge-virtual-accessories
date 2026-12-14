@@ -594,20 +594,34 @@
                     { "title": "Vertical", "enum": ["vertical"] }
                   ]
                 },
+                "hasSwingMode": {
+                  "title": "Has Swing Mode",
+                  "type": "boolean"
+                },
                 "defaultSwingMode": {
                   "title": "Default Swing Mode",
                   "type": "string",
                   "oneOf": [
                     { "title": "Disabled", "enum": ["disabled"] },
                     { "title": "Enabled", "enum": ["enabled"] }
-                  ]
+                  ],
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].slat && model.devices[arrayIndices].slat.hasSwingMode === true;"
+                  }
+                },
+                "hasTiltAngle": {
+                  "title": "Has Tilt Angle",
+                  "type": "boolean"
                 },
                 "defaultTiltAngle": {
                   "title": "Default Tilt Angle",
                   "description": "Tilt angle in degrees, from -90 to 90 (default: 0)",
                   "type": "integer",
                   "minimum": -90,
-                  "maximum": 90
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].slat && model.devices[arrayIndices].slat.hasTiltAngle === true;"
+                  }
                 }
               },
               "condition": {

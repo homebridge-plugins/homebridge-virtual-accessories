@@ -23,36 +23,53 @@ export class Slat extends Accessory {
 
     const slatConfiguration = this.accessoryConfiguration.slat;
 
-    // Default state
-    const SlatType: number = (slatConfiguration.slatType === 'vertical') ?
-      Slat.VERTICAL :
-      Slat.HORIZONTAL;
-    let SwingMode: number = (slatConfiguration.defaultSwingMode === 'enabled') ?
-      Slat.SWING_ENABLED :
-      Slat.SWING_DISABLED;
-    let TiltAngle: number = slatConfiguration.defaultTiltAngle ?? Slat.DEFAULT_TILT_ANGLE;
-
     // If the accessory is stateful retrieve stored state
-    if (this.accessoryConfiguration.accessoryIsStateful) {
-      const accessoryState = this.loadAccessoryState(this.storagePath);
+    const accessoryState = this.accessoryConfiguration.accessoryIsStateful ? this.loadAccessoryState(this.storagePath) : {};
 
+    // Initialize characteristics
+    const SlatType: number = (slatConfiguration.slatType === 'vertical') ? Slat.VERTICAL : Slat.HORIZONTAL;
+    this.setSlatType(SlatType);
+
+    // Swing mode (optional characteristic)
+    if (slatConfiguration.hasSwingMode === true) {
+      let SwingMode: number = (slatConfiguration.defaultSwingMode === 'enabled') ? Slat.SWING_ENABLED : Slat.SWING_DISABLED;
       const cachedSwingMode: number = accessoryState[Slat.SWING_MODE_STORAGE_KEY] as number;
       if (cachedSwingMode !== undefined) {
         SwingMode = cachedSwingMode;
       }
 
+      // Cached services may still have the previous instance's write handler.
+      this.service.getCharacteristic(CharacteristicType.SwingMode).removeOnSet();
+      this.setSwingMode(SwingMode);
+      this.setCurrentSlatState(Slat.slatStateForSwingMode(SwingMode));
+    }
+    else {
+      if (this.service.testCharacteristic(CharacteristicType.SwingMode)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.SwingMode));
+      }
+      this.setCurrentSlatState(Slat.FIXED);
+    }
+
+    // Tilt angle (optional characteristics)
+    if (slatConfiguration.hasTiltAngle === true) {
+      let TiltAngle: number = slatConfiguration.defaultTiltAngle ?? Slat.DEFAULT_TILT_ANGLE;
       const cachedTiltAngle: number = accessoryState[Slat.TILT_ANGLE_STORAGE_KEY] as number;
       if (cachedTiltAngle !== undefined) {
         TiltAngle = cachedTiltAngle;
       }
-    }
 
-    // Update the initial state of the accessory
-    this.setSlatType(SlatType);
-    this.setSwingMode(SwingMode);
-    this.setCurrentSlatState(Slat.slatStateForSwingMode(SwingMode));
-    this.setCurrentTiltAngle(TiltAngle);
-    this.setTargetTiltAngle(TiltAngle);
+      this.service.getCharacteristic(CharacteristicType.TargetTiltAngle).removeOnSet();
+      this.setCurrentTiltAngle(TiltAngle);
+      this.setTargetTiltAngle(TiltAngle);
+    }
+    else {
+      if (this.service.testCharacteristic(CharacteristicType.CurrentTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.CurrentTiltAngle));
+      }
+      if (this.service.testCharacteristic(CharacteristicType.TargetTiltAngle)) {
+        this.removeCharacteristic(this.service.getCharacteristic(CharacteristicType.TargetTiltAngle));
+      }
+    }
 
     // Last register handlers
 
@@ -62,16 +79,20 @@ export class Slat extends Accessory {
     this.service.getCharacteristic(CharacteristicType.CurrentSlatState)
       .onGet(this.getCurrentSlatStateHandler.bind(this));
 
-    this.service.getCharacteristic(CharacteristicType.SwingMode)
-      .onSet(this.setSwingModeHandler.bind(this))
-      .onGet(this.getSwingModeHandler.bind(this));
+    if (slatConfiguration.hasSwingMode === true) {
+      this.service.getCharacteristic(CharacteristicType.SwingMode)
+        .onSet(this.setSwingModeHandler.bind(this))
+        .onGet(this.getSwingModeHandler.bind(this));
+    }
 
-    this.service.getCharacteristic(CharacteristicType.CurrentTiltAngle)
-      .onGet(this.getCurrentTiltAngleHandler.bind(this));
+    if (slatConfiguration.hasTiltAngle === true) {
+      this.service.getCharacteristic(CharacteristicType.CurrentTiltAngle)
+        .onGet(this.getCurrentTiltAngleHandler.bind(this));
 
-    this.service.getCharacteristic(CharacteristicType.TargetTiltAngle)
-      .onSet(this.setTargetTiltAngleHandler.bind(this))
-      .onGet(this.getTargetTiltAngleHandler.bind(this));
+      this.service.getCharacteristic(CharacteristicType.TargetTiltAngle)
+        .onSet(this.setTargetTiltAngleHandler.bind(this))
+        .onGet(this.getTargetTiltAngleHandler.bind(this));
+    }
   }
 
   //
@@ -152,11 +173,14 @@ export class Slat extends Accessory {
   protected getJsonState(): string {
     // The swing mode is derived from the slat state, which is already updated when a swing mode write
     // is saved, before HAP commits the SwingMode value itself
-    const json = JSON.stringify({
-      [Slat.SWING_MODE_STORAGE_KEY]: Slat.swingModeForSlatState(this.getCurrentSlatState()),
-      [Slat.TILT_ANGLE_STORAGE_KEY]: this.getCurrentTiltAngle(),
-    });
-    return json;
+    const state: Record<string, number> = {};
+    if (this.accessoryConfiguration.slat.hasSwingMode === true) {
+      state[Slat.SWING_MODE_STORAGE_KEY] = Slat.swingModeForSlatState(this.getCurrentSlatState());
+    }
+    if (this.accessoryConfiguration.slat.hasTiltAngle === true) {
+      state[Slat.TILT_ANGLE_STORAGE_KEY] = this.getCurrentTiltAngle();
+    }
+    return JSON.stringify(state);
   }
 
   //

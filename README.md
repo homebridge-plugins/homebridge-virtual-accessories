@@ -565,6 +565,10 @@ These are example configurations of the virtual accessories and provided for ref
 
 ### Slat
 
+The required `slatType` is `horizontal` or `vertical`. Swing mode and tilt angle are independent optional capabilities. Both `hasSwingMode` and `hasTiltAngle` default to `false` when omitted and must be JSON booleans.
+
+This example enables both capabilities:
+
 ```json
 {
     "name": "Virtual Accessories Platform",
@@ -576,7 +580,9 @@ These are example configurations of the virtual accessories and provided for ref
             "accessoryIsStateful": true,
             "slat": {
                 "slatType": "horizontal",
+                "hasSwingMode": true,
                 "defaultSwingMode": "disabled",
+                "hasTiltAngle": true,
                 "defaultTiltAngle": 0
             }
         }
@@ -585,8 +591,38 @@ These are example configurations of the virtual accessories and provided for ref
 }
 ```
 
-> [!NOTE]
-> The tilt angle is in degrees, from `-90` to `90`, and defaults to `0` if not specified. The slats report `Swinging` while swing mode is enabled and `Fixed` otherwise.
+- With `hasSwingMode: true`, the accessory exposes Swing Mode and honors `defaultSwingMode` (`disabled` or `enabled`, default: `disabled`). The slats report `Swinging` while swing mode is enabled and `Fixed` otherwise.
+- With `hasTiltAngle: true`, the accessory exposes Current Tilt Angle and Target Tilt Angle. `defaultTiltAngle` is an optional whole number from `-90` to `90` degrees (default: `0`). Virtual slats tilt instantly.
+- If a capability is disabled or omitted, its optional characteristics are absent, including on cached accessories. Its default and stored values are ignored and it is excluded from subsequent state saves. Without swing mode, Current Slat State is always `Fixed`.
+- Stateful accessories restore values only for enabled capabilities. Non-stateful accessories use configured defaults. Slat Type and Current Slat State are always exposed.
+
+For a minimal accessory without either capability, use the following `slat` object in the device configuration:
+
+```json
+{
+    "slatType": "vertical"
+}
+```
+
+To enable swing mode alone, use:
+
+```json
+{
+    "slatType": "horizontal",
+    "hasSwingMode": true,
+    "defaultSwingMode": "enabled"
+}
+```
+
+To enable tilt alone, use:
+
+```json
+{
+    "slatType": "horizontal",
+    "hasTiltAngle": true,
+    "defaultTiltAngle": -45
+}
+```
 
 ### Speaker
 

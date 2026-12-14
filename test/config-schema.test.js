@@ -141,3 +141,34 @@ for (const [trigger, property, settings] of triggers) {
     }
   });
 }
+
+test('Slats UI orders independent capabilities and only shows enabled defaults', () => {
+  const slat = properties.slat;
+  assert.equal(slat.title, 'Slats');
+  assert.deepEqual(Object.keys(slat.properties), ['slatType', 'hasSwingMode', 'defaultSwingMode', 'hasTiltAngle', 'defaultTiltAngle']);
+  check({ accessoryType: 'slat', slat: {} }, false);
+  check({ accessoryType: 'slat', slat: { slatType: 'horizontal' } }, true);
+  for (const flag of ['hasSwingMode', 'hasTiltAngle']) {
+    for (const value of ['true', 'false', 0, 1, null]) {
+      check({ accessoryType: 'slat', slat: { slatType: 'horizontal', [flag]: value } }, false);
+    }
+  }
+  for (const [field, flag] of [['defaultSwingMode', 'hasSwingMode'], ['defaultTiltAngle', 'hasTiltAngle']]) {
+    const condition = new Function('model', 'arrayIndices', slat.properties[field].condition.functionBody);
+    for (const value of [undefined, false, true, 'true', 'false']) {
+      const options = { slatType: 'horizontal', [flag]: value };
+      assert.equal(Boolean(condition({ devices: [{ slat: options }] }, 0)), value === true);
+      if (typeof value === 'boolean') {
+        check({ accessoryType: 'slat', slat: options }, true);
+      }
+    }
+    assert.equal(Boolean(condition({ devices: [{}] }, 0)), false);
+  }
+  for (const defaultTiltAngle of [-90, 0, 90]) {
+    check({ accessoryType: 'slat', slat: { slatType: 'horizontal', hasTiltAngle: true, defaultTiltAngle } }, true);
+  }
+  for (const defaultTiltAngle of [-91, 91, 0.5]) {
+    check({ accessoryType: 'slat', slat: { slatType: 'horizontal', hasTiltAngle: true, defaultTiltAngle } }, false);
+  }
+  check({ accessoryType: 'slat', slat: { slatType: 'vertical', hasSwingMode: true, defaultSwingMode: 'invalid' } }, false);
+});
