@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ github.repository == 'homebridge-plugins/homebridge-virtual-accessories' }}
+    if: ${{ github.repository == 'homebridge-plugins/homebridge-virtual-accessories' && (github.event_name != 'release' || !github.event.release.prerelease) }}
     runs-on: ubuntu-latest
     outputs:
       npm_version: ${{ steps.get-published-version.outputs.version }}
