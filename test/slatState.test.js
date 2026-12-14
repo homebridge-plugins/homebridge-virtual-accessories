@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { hap, persistedAccessory } from './helpers/persistedAccessory.js';
 
-const { Slats } = await import('../dist/accessories/virtualAccessorySlats.js');
-const { SlatsConfiguration } = await import('../dist/configuration/accessories/configurationSlats.js');
+const { Slat } = await import('../dist/accessories/virtualAccessorySlat.js');
+const { SlatConfiguration } = await import('../dist/configuration/accessories/configurationSlat.js');
 const { SlatType, CurrentSlatState, SwingMode, TargetTiltAngle } = hap.Characteristic;
 
-function slats(t, slatsConfiguration = {}, accessoryIsStateful = true) {
-  return persistedAccessory(t, Slats, {
-    accessoryType: 'slats',
+function slat(t, slatConfiguration = {}, accessoryIsStateful = true) {
+  return persistedAccessory(t, Slat, {
+    accessoryType: 'slat',
     accessoryIsStateful,
-    slats: { slatType: 'horizontal', ...slatsConfiguration },
+    slat: { slatType: 'horizontal', ...slatConfiguration },
   });
 }
 
-test('slats use the configured slat type and defaults', async (t) => {
-  const fixture = slats(t, { slatType: 'vertical' });
+test('slat uses the configured slat type and defaults', async (t) => {
+  const fixture = slat(t, { slatType: 'vertical' });
   const accessory = fixture.create();
 
   assert.equal(accessory.service.UUID, hap.Service.Slats.UUID);
@@ -29,8 +29,8 @@ test('slats use the configured slat type and defaults', async (t) => {
   assert.equal(accessory.getTargetTiltAngle(), 0);
 });
 
-test('slats start swinging when swing mode is enabled by default', (t) => {
-  const fixture = slats(t, { defaultSwingMode: 'enabled', defaultTiltAngle: -45 });
+test('slat starts swinging when swing mode is enabled by default', (t) => {
+  const fixture = slat(t, { defaultSwingMode: 'enabled', defaultTiltAngle: -45 });
   const accessory = fixture.create();
 
   assert.equal(accessory.getSlatType(), SlatType.HORIZONTAL);
@@ -40,7 +40,7 @@ test('slats start swinging when swing mode is enabled by default', (t) => {
 });
 
 test('swing mode drives the current slat state and survives a restart', async (t) => {
-  const fixture = slats(t);
+  const fixture = slat(t);
   const accessory = fixture.create();
 
   await accessory.service.getCharacteristic(SwingMode).handleSetRequest(SwingMode.SWING_ENABLED);
@@ -56,7 +56,7 @@ test('swing mode drives the current slat state and survives a restart', async (t
 });
 
 test('setting a target tilt angle moves the current angle and survives a restart', async (t) => {
-  const fixture = slats(t);
+  const fixture = slat(t);
   const accessory = fixture.create();
 
   await accessory.service.getCharacteristic(TargetTiltAngle).handleSetRequest(75);
@@ -68,8 +68,8 @@ test('setting a target tilt angle moves the current angle and survives a restart
   assert.equal(restored.getTargetTiltAngle(), 75);
 });
 
-test('non-stateful slats ignore stored state', (t) => {
-  const fixture = slats(t, { defaultTiltAngle: 15 }, false);
+test('non-stateful slat ignores stored state', (t) => {
+  const fixture = slat(t, { defaultTiltAngle: 15 }, false);
   fixture.writeState({ SwingMode: SwingMode.SWING_ENABLED, TiltAngle: -60 });
 
   const accessory = fixture.create();
@@ -77,13 +77,13 @@ test('non-stateful slats ignore stored state', (t) => {
   assert.equal(accessory.getCurrentTiltAngle(), 15);
 });
 
-test('cached slats pick up a changed slat type and keep tilting', async (t) => {
-  const fixture = slats(t, { slatType: 'horizontal' });
+test('cached slat picks up a changed slat type and keeps tilting', async (t) => {
+  const fixture = slat(t, { slatType: 'horizontal' });
   const accessory = fixture.create();
   assert.equal(accessory.getSlatType(), SlatType.HORIZONTAL);
 
-  const configuration = { ...fixture.config, slats: { ...fixture.config.slats, slatType: 'vertical' } };
-  const restored = new Slats(accessory.platform, accessory.accessory, configuration);
+  const configuration = { ...fixture.config, slat: { ...fixture.config.slat, slatType: 'vertical' } };
+  const restored = new Slat(accessory.platform, accessory.accessory, configuration);
 
   assert.equal(restored.service, accessory.service);
   assert.equal(restored.getSlatType(), SlatType.VERTICAL);
@@ -93,25 +93,25 @@ test('cached slats pick up a changed slat type and keep tilting', async (t) => {
   assert.deepEqual(fixture.readState(), { SwingMode: SwingMode.SWING_DISABLED, TiltAngle: -15 });
 });
 
-function slatsConfiguration(fields) {
-  return Object.assign(new SlatsConfiguration(), fields).isValid('slats');
+function slatConfiguration(fields) {
+  return Object.assign(new SlatConfiguration(), fields).isValid('slat');
 }
 
-test('slats configuration requires a known slat type', () => {
-  assert.deepEqual(slatsConfiguration({ slatType: 'horizontal' }), [true, []]);
-  assert.deepEqual(slatsConfiguration({ slatType: 'vertical', defaultSwingMode: 'enabled', defaultTiltAngle: -90 }), [true, []]);
+test('slat configuration requires a known slat type', () => {
+  assert.deepEqual(slatConfiguration({ slatType: 'horizontal' }), [true, []]);
+  assert.deepEqual(slatConfiguration({ slatType: 'vertical', defaultSwingMode: 'enabled', defaultTiltAngle: -90 }), [true, []]);
 
-  assert.deepEqual(slatsConfiguration({}), [false, ['slats.slatType']]);
-  assert.deepEqual(slatsConfiguration({ slatType: 'diagonal' }), [false, ['slats.slatType']]);
+  assert.deepEqual(slatConfiguration({}), [false, ['slat.slatType']]);
+  assert.deepEqual(slatConfiguration({ slatType: 'diagonal' }), [false, ['slat.slatType']]);
 });
 
-test('slats configuration validates swing mode and tilt angle', () => {
-  assert.deepEqual(slatsConfiguration({ slatType: 'horizontal', defaultSwingMode: 'sometimes' }), [false, ['slats.defaultSwingMode']]);
-  assert.deepEqual(slatsConfiguration({ slatType: 'horizontal', defaultTiltAngle: 95 }), [false, ['slats.defaultTiltAngle']]);
+test('slat configuration validates swing mode and tilt angle', () => {
+  assert.deepEqual(slatConfiguration({ slatType: 'horizontal', defaultSwingMode: 'sometimes' }), [false, ['slat.defaultSwingMode']]);
+  assert.deepEqual(slatConfiguration({ slatType: 'horizontal', defaultTiltAngle: 95 }), [false, ['slat.defaultTiltAngle']]);
 });
 
 test('swing mode and tilt writes are announced once, by HAP, for the controller that made them', async (t) => {
-  const fixture = slats(t);
+  const fixture = slat(t);
   const accessory = fixture.create();
   const controller = { id: 'controller' };
 

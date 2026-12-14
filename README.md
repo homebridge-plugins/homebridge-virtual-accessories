@@ -53,7 +53,7 @@ For Matter support, check out , [Virtual Matter Accessories For Homebridge](http
     - [Lock](#lock)
     - [Microphone](#microphone)
     - [Security System](#security-system)
-    - [Slats](#slats)
+    - [Slat](#slat)
     - [Speaker](#speaker)
     - [Television](#television)
     - [Valve](#valve)
@@ -117,7 +117,7 @@ Currently, these are the implemented virtual accessories:
 -   **Lock.** Allows you to create a virtual lock. Generates an Apple Home notification when the accessory's state changes. This will also create a HomeKey card in the Wallet app. This card is non-functional as it requires some piece of hardware to complete the loop. Also see the [note below](#issues-with-homekit) regarding issues with HomeKey.
 -   **Microphone.** Allows you to create a virtual microphone.
 -   **Security System.** Allows you to create a virtual security system. Generates am Apple Home notification when the accessory's state changes. The Security System can be put in a triggered state via a [webhook call](#webhook-service-configuration). A [webhook endpoint](#webhook-service-configuration) is also available for a panic alarm.
--   **Slats.** Allows you to create virtual horizontal or vertical slats with an adjustable tilt angle and swing mode.
+-   **Slat.** Allows you to create virtual horizontal or vertical slats with an adjustable tilt angle and swing mode.
 -   **Speaker.** Allows you to create a virtual speaker.
 -   **Television.** Allows you to create a virtual television.
 -   **Valve.** Allows you to create different types of virtual valves: generic, irrigation, shower head, or water faucet.
@@ -563,7 +563,7 @@ These are example configurations of the virtual accessories and provided for ref
 }
 ```
 
-### Slats
+### Slat
 
 ```json
 {
@@ -571,10 +571,10 @@ These are example configurations of the virtual accessories and provided for ref
     "devices": [
         {
             "accessoryID": "1234567",
-            "accessoryName": "My Slats",
-            "accessoryType": "slats",
+            "accessoryName": "My Slat",
+            "accessoryType": "slat",
             "accessoryIsStateful": true,
-            "slats": {
+            "slat": {
                 "slatType": "horizontal",
                 "defaultSwingMode": "disabled",
                 "defaultTiltAngle": 0

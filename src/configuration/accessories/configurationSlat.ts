@@ -8,7 +8,7 @@ import { Utils } from '../../utils/utils.js';
 /**
  * 
  */
-export class SlatsConfiguration implements Validatable {
+export class SlatConfiguration implements Validatable {
   slatType!: string;
   defaultSwingMode!: string;
   defaultTiltAngle!: number;

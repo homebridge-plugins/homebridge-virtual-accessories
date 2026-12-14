@@ -18,7 +18,7 @@ export class AccessoryType {
   static SecuritySystem: string = 'securitysystem';
   static SensorBinary: string = 'sensor';
   static SensorMeasurement: string = 'measurement';
-  static Slats: string = 'slats';
+  static Slat: string = 'slat';
   static Speaker: string = 'speaker';
   static Switch: string = 'switch';
   static Television: string = 'television';
