@@ -118,8 +118,10 @@
   "Slat Type *": "",
   "Horizontal": "",
   "Vertical": "",
+  "Has Swing Mode": "",
   "Default Swing Mode": "",
   "Disabled": "",
+  "Has Tilt Angle": "",
   "Default Tilt Angle": "",
   "Tilt angle in degrees, from -90 to 90 (default: 0)": "",
   "Muted": "",
@@ -237,7 +239,5 @@
   "KAJPLATS - E26/E27 - White (1055/1100/1160 lumen)": "",
   "KAJPLATS - E26/E27 - White (1520/1521/1600 lumen)": "",
   "Note: You can change the accessory order by dragging them to a new location in the list. Click the 'Save' button to update the configuration.": "",
-  "Platform": "",
-  "Has Swing Mode": "",
-  "Has Tilt Angle": ""
+  "Platform": ""
 }
