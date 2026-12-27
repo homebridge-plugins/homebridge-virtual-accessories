@@ -1,14 +1,14 @@
 <div>
-    <a href="https://www.npmjs.com/package/homebridge-virtual-accessories"><img src="https://img.shields.io/github/package-json/v/justjam2013/homebridge-virtual-accessories?color=F99211" /></a>
-    <a href="https://www.npmjs.com/package/homebridge-virtual-accessories"><img src="https://img.shields.io/github/v/release/justjam2013/homebridge-virtual-accessories?color=FFd461" /></a>
+    <a href="https://www.npmjs.com/package/@homebridge-plugins/homebridge-virtual-accessories"><img src="https://img.shields.io/github/package-json/v/homebridge-plugins/homebridge-virtual-accessories?color=F99211" /></a>
+    <a href="https://www.npmjs.com/package/@homebridge-plugins/homebridge-virtual-accessories"><img src="https://img.shields.io/github/v/release/homebridge-plugins/homebridge-virtual-accessories?color=FFd461" /></a>
     <a href="https://github.com/homebridge/homebridge/wiki/Verified-Plugins"><img src="https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat" /></a>
-    <a href="https://github.com/justjam2013/homebridge-virtual-accessories"><img src="https://img.shields.io/badge/_homebridge_v2.0_-_ready_-4CAF50" /></a>
+    <a href="https://github.com/homebridge-plugins/homebridge-virtual-accessories"><img src="https://img.shields.io/badge/_homebridge_v2.0_-_ready_-4CAF50" /></a>
     <a href="https://discord.gg/Z8jmyvb"><img src="https://img.shields.io/badge/discord-%23virtual--accessories-737CF8" /></a>
 </div>
 
 <br/><br/>
 <p align="center" vertical-align="middle">
-    <a href="https://github.com/justjam2013/homebridge-virtual-accessories"><img src="assets/icon/VirtualAccessories.png" height="180" /></a>
+    <a href="https://github.com/homebridge-plugins/homebridge-virtual-accessories"><img src="assets/icon/VirtualAccessories.png" height="180" /></a>
     <a href="https://github.com/homebridge/homebridge"><img src="https://raw.githubusercontent.com/homebridge/branding/master/logos/homebridge-color-round-stylized.png" height="180" /></a>
 </p>
 
@@ -159,7 +159,7 @@ Currently, these are the implemented virtual accessories:
 You can install this plugin via the Homebridge UI or from the command line by typing:
 
 ```
-npm install -g homebridge-virtual-accessories
+npm install -g @homebridge-plugins/homebridge-virtual-accessories
 ```
 
 > [!WARNING]
@@ -1061,7 +1061,7 @@ Virtual Accessories For Homebridge includes a webhook service to update accessor
 - **Sensors**
 
 > [!NOTE]
-> If your environment does not allow you to modify the body of the POST request, check the [Webhook server requests using query parameters](https://github.com/justjam2013/homebridge-virtual-accessories/wiki/Webhook-server-requests-using-query-parameters) wiki page for details on using a custom workaround.
+> If your environment does not allow you to modify the body of the POST request, check the [Webhook server requests using query parameters](https://github.com/homebridge-plugins/homebridge-virtual-accessories/wiki/Webhook-server-requests-using-query-parameters) wiki page for details on using a custom workaround.
 
 ### Enable webhook service
 
@@ -1089,7 +1089,7 @@ Virtual Accessories For Homebridge includes a webhook service to update accessor
 > [!NOTE]
 > The default port value is `60221`, if no value is specified in the configuratiom. If another service is running on this port, please make sure to select a different port.
 
-Check out the Wiki page [Updating the Humidifier‐Dehumidifier humidity sensor via webhooks](https://github.com/justjam2013/homebridge-virtual-accessories/wiki/Updating-the-Humidifier%E2%80%90Dehumidifier-humidity-sensor-via-webhooks) for detailed steps for setting up a link between a real humidity sensor and the virtual sensor in a virtual humidifer/dehumidifier accessory.
+Check out the Wiki page [Updating the Humidifier‐Dehumidifier humidity sensor via webhooks](https://github.com/homebridge-plugins/homebridge-virtual-accessories/wiki/Updating-the-Humidifier%E2%80%90Dehumidifier-humidity-sensor-via-webhooks) for detailed steps for setting up a link between a real humidity sensor and the virtual sensor in a virtual humidifer/dehumidifier accessory.
 
 ### Update Battery charging state and charge level
 
@@ -1342,11 +1342,11 @@ You can catch a glimpse in the [What I Use Homebridge For (and Why I Love It)](h
 
 ## What if I run into a problem?
 
-Check the [Wiki](https://github.com/justjam2013/homebridge-virtual-accessories/wiki). Here you will find entries with instructions in the event of breaking updates. I will also post detailed  instructions for using certain functionalities, like the webhook service.
+Check the [Wiki](https://github.com/homebridge-plugins/homebridge-virtual-accessories/wiki). Here you will find entries with instructions in the event of breaking updates. I will also post detailed  instructions for using certain functionalities, like the webhook service.
 
-If the Wiki entries do not provide answers to your problem, you can [check the #virtual accessories channel on Discord](https://discord.gg/Z8jmyvb) for any notifications, or [open a bug report or a support request here on GitHub](https://github.com/justjam2013/homebridge-virtual-accessories/issues). Please include log outputs and configuration details to the issue, making sure to remove any sensitive information such as passwords, tokens, etc. The more information you provide, the better I can investigate the issues.
+If the Wiki entries do not provide answers to your problem, you can [check the #virtual accessories channel on Discord](https://discord.gg/Z8jmyvb) for any notifications, or [open a bug report or a support request here on GitHub](https://github.com/homebridge-plugins/homebridge-virtual-accessories/issues). Please include log outputs and configuration details to the issue, making sure to remove any sensitive information such as passwords, tokens, etc. The more information you provide, the better I can investigate the issues.
 
-Please open a [Feature Request issue](https://github.com/justjam2013/homebridge-virtual-accessories/issues/new/choose) if you have any enhancement suggestions or any additional functionality that you would like to see added, or comment on an existing issue if one is already open. If the enhancement suggestion fits within the scope of the plugin, I will consider adding it in a future release.
+Please open a [Feature Request issue](https://github.com/homebridge-plugins/homebridge-virtual-accessories/issues/new/choose) if you have any enhancement suggestions or any additional functionality that you would like to see added, or comment on an existing issue if one is already open. If the enhancement suggestion fits within the scope of the plugin, I will consider adding it in a future release.
 
 <span align="right">
   <h6>

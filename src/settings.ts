@@ -6,4 +6,4 @@ export const PLATFORM_NAME: string = 'VirtualAccessoriesForHomebridge';
 /**
  * This must match the name of your plugin as defined the package.json
  */
-export const PLUGIN_NAME: string = 'homebridge-virtual-accessories';
+export const PLUGIN_NAME: string = '@homebridge-plugins/homebridge-virtual-accessories';
