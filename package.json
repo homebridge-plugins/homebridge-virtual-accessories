@@ -1,5 +1,5 @@
 {
-  "name": "homebridge-virtual-accessories",
+  "name": "@homebridge-plugins/homebridge-virtual-accessories",
   "displayName": "Virtual Accessories for Homebridge",
   "type": "module",
   "version": "3.18.0",
@@ -96,6 +96,9 @@
   "main": "dist/index.js",
   "directories": {
     "schemas": "schemas/"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "engines": {
     "node": "^22.0.0 || ^24.0.0 || ^26.0.0",
