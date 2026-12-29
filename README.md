@@ -1,7 +1,7 @@
 <div>
     <a href="https://www.npmjs.com/package/@homebridge-plugins/homebridge-virtual-accessories"><img src="https://img.shields.io/github/package-json/v/homebridge-plugins/homebridge-virtual-accessories?color=F99211" /></a>
     <a href="https://www.npmjs.com/package/@homebridge-plugins/homebridge-virtual-accessories"><img src="https://img.shields.io/github/v/release/homebridge-plugins/homebridge-virtual-accessories?color=FFd461" /></a>
-    <a href="https://github.com/homebridge/homebridge/wiki/Verified-Plugins"><img src="https://img.shields.io/badge/homebridge-verified-blueviolet?color=%23491F59&style=flat" /></a>
+    <a href="https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/homebridge/plugins/latest/assets/badges/@homebridge-plugins/homebridge-virtual-accessories.json&style=flat" /></a>
     <a href="https://github.com/homebridge-plugins/homebridge-virtual-accessories"><img src="https://img.shields.io/badge/_homebridge_v2.0_-_ready_-4CAF50" /></a>
     <a href="https://discord.gg/Z8jmyvb"><img src="https://img.shields.io/badge/discord-%23virtual--accessories-737CF8" /></a>
 </div>
