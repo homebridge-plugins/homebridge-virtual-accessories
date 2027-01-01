@@ -12,7 +12,6 @@ const triggers = [
   ['ping', 'pingTrigger', { host: '192.168.0.1', failureRetryCount: 1 }],
   ['cron', 'cronTrigger', { pattern: '* * * * *' }],
   ['sunevents', 'sunEventsTrigger', { latitude: '45', longitude: '90' }],
-  ['ikeamatterstock', 'ikeaMatterStockTrigger', { country: 'USA', storeLocation: 'Renton', itemName: 'BILRESA' }],
   ['webhook', 'webhookTrigger'],
   ['startup', 'startupTrigger'],
 ];

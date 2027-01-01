@@ -30,7 +30,6 @@ import { BinarySensorConfiguration } from './configurationBinarySensor.js';
 import { MeasurementSensorConfiguration } from './configurationMeasurementSensor.js';
 
 import { CronTriggerConfiguration } from './triggers/configurationCronTrigger.js';
-import { IkeaMatterStockTriggerConfiguration } from './triggers/configurationIkeaMatterStockTrigger.js';
 import { PingTriggerConfiguration } from './triggers/configurationPingTrigger.js';
 import { StartupTriggerConfiguration } from './triggers/configurationStartupTrigger.js';
 import { SunEventsTriggerConfiguration } from './triggers/configurationSunEventsTrigger.js';
@@ -170,9 +169,6 @@ export class AccessoryConfiguration {
 
   @Type(CronTriggerConfiguration)
     cronTrigger!: CronTriggerConfiguration;
-
-  @Type(IkeaMatterStockTriggerConfiguration)
-    ikeaMatterStockTrigger!: IkeaMatterStockTriggerConfiguration;
 
   @Type(PingTriggerConfiguration)
     pingTrigger!: PingTriggerConfiguration;
@@ -481,13 +477,6 @@ export class AccessoryConfiguration {
         }
 
         [isValid, errorFields] = this.webhookTrigger.isValid(this.fieldNames.webhookTrigger!);
-        break;
-      case TriggerType.IkeaMatterStock:
-        if (this.ikeaMatterStockTrigger === undefined) {
-          return [false, [this.fieldNames.ikeaMatterStockTrigger!]];
-        }
-
-        [isValid, errorFields] = this.ikeaMatterStockTrigger.isValid(this.fieldNames.ikeaMatterStockTrigger!);
         break;
       default:
         return [false, ['trigger']];
