@@ -868,8 +868,7 @@
                     { "title": "Programación Cron", "enum": ["cron"] },
                     { "title": "Eventos Solares (Amanecer/Atardecer)", "enum": ["sunevents"] },
                     { "title": "Webhook", "enum": ["webhook"] },
-                    { "title": "Disparador al Iniciar Homebridge", "enum": ["startup"] },
-                    { "title": "Disparador de Niveles de Stock de Ikea Matter", "enum": ["ikeamatterstock"] }
+                    { "title": "Disparador al Iniciar Homebridge", "enum": ["startup"] }
                   ]
                 }
               },
@@ -1202,55 +1201,6 @@
               },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
-              }
-            },
-            "ikeaMatterStockTrigger": {
-              "title": "Disparador de disponibilidad de dispositivo Matter de IKEA",
-              "type": "object",
-              "properties": {
-                "country": {
-                  "title": "País *",
-                  "type": "string",
-                  "oneOf": [
-                    { "title": "Australia", "enum": ["Australia"] },
-                    { "title": "Canadá", "enum": ["Canada"] },
-                    { "title": "Japón", "enum": ["Japan"] },
-                    { "title": "Corea", "enum": ["Korea"] },
-                    { "title": "Nueva Zelanda", "enum": ["New Zealand"] },
-                    { "title": "Reino Unido", "enum": ["UK"] },
-                    { "title": "EE. UU.", "enum": ["USA"] }
-                  ]
-                },
-                "storeLocation": {
-                  "title": "Ubicación de la tienda *",
-                  "description": "Ubicación de la tienda (usa el buscador de tiendas de IKEA)",
-                  "type": "string"
-                },
-                "itemName": {
-                  "title": "Artículo *",
-                  "type": "string",
-                  "oneOf": [
-                    { "title": "ALPSTUGA", "enum": ["ALPSTUGA"] },
-                    { "title": "BILRESA", "enum": ["BILRESA"] },
-                    { "title": "GRILLPLATS", "enum": ["GRILLPLATS"] },
-                    { "title": "KLIPPBOK", "enum": ["KLIPPBOK"] },
-                    { "title": "MYGGBETT", "enum": ["MYGGBETT"] },
-                    { "title": "MYGGSPRAY", "enum": ["MYGGSPRAY"] },
-                    { "title": "TIMMERFLOTTE", "enum": ["TIMMERFLOTTE"] },
-                    { "title": "KAJPLATS - E26/E27 - Color (1055/1100/1160 lumen)", "enum": ["KAJPLATS-COLOR-M"] },
-                    { "title": "KAJPLATS - E26/E27 - White (450/470/485 lumen)", "enum": ["KAJPLATS-WHITE-S"] },
-                    { "title": "KAJPLATS - E26/E27 - White (1055/1100/1160 lumen)", "enum": ["KAJPLATS-WHITE-M"] },
-                    { "title": "KAJPLATS - E26/E27 - White (1520/1521/1600 lumen)", "enum": ["KAJPLATS-WHITE-L"] }
-                  ]
-                },
-                "isDisabled": {
-                  "title": "Desactivar Disparador",
-                  "description": "Encender o apagar el disparador",
-                  "type": "boolean"
-                }
-              },
-              "condition": {
-                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
               }
             }
           },
@@ -1947,28 +1897,6 @@
                 "properties": {
                   "sunEventsTrigger": {
                     "required": [ "latitude", "longitude" ]
-                  }
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "accessoryType": { "const": "sensor" },
-                  "sensor": {
-                    "properties": {
-                      "trigger": { "const": "ikeamatterstock" }
-                    },
-                    "required": [ "trigger" ]
-                  }
-                },
-                "required": [ "accessoryType", "sensor" ]
-              },
-              "then": {
-                "required": [ "ikeaMatterStockTrigger" ],
-                "properties": {
-                  "ikeaMatterStockTrigger": {
-                    "required": [ "country", "storeLocation", "itemName" ]
                   }
                 }
               }
