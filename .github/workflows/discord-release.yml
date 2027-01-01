@@ -1,0 +1,51 @@
+name: Announce Release to Discord
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    if: ${{ github.repository == 'homebridge-plugins/homebridge-virtual-accessories' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post the stable release to Discord
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [[ -z "$DISCORD_WEBHOOK_URL" ]]; then
+            echo "::error::DISCORD_WEBHOOK_URL is missing. Set it as a GitHub Actions secret available to this repository."
+            exit 1
+          fi
+
+          release=$(curl --fail-with-body --silent --show-error --max-time 30 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/latest")
+
+          payload=$(jq -e 'select(.draft == false and .prerelease == false) | {
+            username: "Homebridge",
+            avatar_url: "https://raw.githubusercontent.com/homebridge-plugins/homebridge-virtual-accessories/latest/assets/icon/VirtualAccessories.png",
+            allowed_mentions: {parse: []},
+            embeds: [{
+              title: "Virtual Accessories for Homebridge Latest Release",
+              description: ("Version `" + .tag_name + "`"),
+              url: .html_url,
+              color: 11534223
+            }]
+          }' <<< "$release")
+
+          if ! status=$(curl --silent --fail --max-time 30 --output /dev/null --write-out '%{http_code}' \
+            --url-query 'wait=true' \
+            --header 'Content-Type: application/json' \
+            --data "$payload" "$DISCORD_WEBHOOK_URL") || [[ "$status" != 2* ]]; then
+            echo "::error::Discord webhook request failed (HTTP ${status:-000}). Check the webhook URL and channel permissions."
+            exit 1
+          fi
+
+          echo "Discord confirmed delivery (HTTP $status)."
