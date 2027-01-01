@@ -116,6 +116,35 @@ test('inactive accessory settings still enforce supplied ranges and patterns', (
   check({ ...measurement, cronTrigger: { pattern: 'invalid cron pattern' } }, false);
 });
 
+test('translated UI schemas use the English cron pattern', () => {
+  const englishPattern = properties.cronTrigger.properties.pattern.pattern;
+  for (const locale of ['es', 'nl']) {
+    const file = new URL(`../schemas/config.schema.${locale}.json`, import.meta.url);
+    const { schema } = JSON.parse(readFileSync(file, 'utf8'));
+    const pattern = schema.properties.devices.items.properties.cronTrigger.properties.pattern.pattern;
+    assert.equal(pattern, englishPattern, locale);
+  }
+});
+
+test('cron UI schema accepts supported schedules and rejects invalid ranges and steps', () => {
+  const accessory = { accessoryType: 'sensor', sensor: { type: 'motion', trigger: 'cron' } };
+  for (const pattern of ['* * * * *', '*/15 6-22 * * *', '0,30 9 * jan mon', '5 8 1,15 * 1-5', '0 22-23,0-6 * * *', '*/01 00-2/1 * * 0']) {
+    check({ ...accessory, cronTrigger: { pattern } }, true);
+  }
+  for (const pattern of ['*/0 * * * *', '0 22-6 * * *', '0 0 0 * * *', '2027-01-01T00:00:00Z']) {
+    check({ ...accessory, cronTrigger: { pattern } }, false);
+  }
+  for (let field = 0; field < 5; field++) {
+    const fields = ['*', '*', '*', '*', '*'];
+    fields[field] = '1,2-3/1';
+    check({ ...accessory, cronTrigger: { pattern: fields.join(' ') } }, true);
+    for (const invalid of ['*/0', '*/00', '1,2-3/0', '3-1', '2,3-1/1', '3-1,2']) {
+      fields[field] = invalid;
+      check({ ...accessory, cronTrigger: { pattern: fields.join(' ') } }, false);
+    }
+  }
+});
+
 for (const [trigger, property, settings] of triggers) {
   test(`${trigger} settings apply only to the selected sensor trigger`, () => {
     const sensor = { type: 'motion', trigger };
