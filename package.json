@@ -25,6 +25,7 @@
     "homebridge-plugin",
     "plugin",
     "homebridge plugin",
+    "supports-hap"
     "virtual",
     "virtual accessory",
     "virtual accessories",
