@@ -36,11 +36,14 @@ export abstract class MeasurementSensor extends Accessory implements UpdatableMe
     // If the sensor is stateful, restore the last value it was set to
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedValue: number = accessoryState[this.stateStorageKey] as number;
 
-      if (cachedValue !== undefined) {
-        this.log.debug(`[${this.accessoryName}] Restoring Sensor Current Value: ${cachedValue}`);
-        SensorValue = cachedValue;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedValue: number = accessoryState[this.stateStorageKey] as number;
+
+        if (cachedValue !== undefined) {
+          this.log.debug(`[${this.accessoryName}] Restoring Sensor Current Value: ${cachedValue}`);
+          SensorValue = cachedValue;
+        }
       }
     }
 

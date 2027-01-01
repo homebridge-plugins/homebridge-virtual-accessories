@@ -38,14 +38,17 @@ export class Slat extends Accessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedSwingMode: number = accessoryState[Slat.SWING_MODE_STORAGE_KEY] as number;
-      const cachedTiltAngle: number = accessoryState[Slat.TILT_ANGLE_STORAGE_KEY] as number;
 
-      if (slatConfiguration.hasSwingMode === true && cachedSwingMode !== undefined) {
-        SwingMode = cachedSwingMode;
-      }
-      if (slatConfiguration.hasTiltAngle === true && cachedTiltAngle !== undefined) {
-        TiltAngle = cachedTiltAngle;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedSwingMode: number = accessoryState[Slat.SWING_MODE_STORAGE_KEY] as number;
+        const cachedTiltAngle: number = accessoryState[Slat.TILT_ANGLE_STORAGE_KEY] as number;
+
+        if (slatConfiguration.hasSwingMode === true && cachedSwingMode !== undefined) {
+          SwingMode = cachedSwingMode;
+        }
+        if (slatConfiguration.hasTiltAngle === true && cachedTiltAngle !== undefined) {
+          TiltAngle = cachedTiltAngle;
+        }
       }
     }
 

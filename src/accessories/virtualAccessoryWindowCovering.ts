@@ -38,14 +38,17 @@ export class WindowCovering extends PositionAccessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedHorizontalTiltAngle: number = accessoryState[WindowCovering.HORIZONTAL_TILT_STORAGE_KEY] as number;
-      const cachedVerticalTiltAngle: number = accessoryState[WindowCovering.VERTICAL_TILT_STORAGE_KEY] as number;
 
-      if (windowCoveringConfiguration.hasHorizontalTilt === true && cachedHorizontalTiltAngle !== undefined) {
-        HorizontalTiltAngle = cachedHorizontalTiltAngle;
-      }
-      if (windowCoveringConfiguration.hasVerticalTilt === true && cachedVerticalTiltAngle !== undefined) {
-        VerticalTiltAngle = cachedVerticalTiltAngle;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedHorizontalTiltAngle: number = accessoryState[WindowCovering.HORIZONTAL_TILT_STORAGE_KEY] as number;
+        const cachedVerticalTiltAngle: number = accessoryState[WindowCovering.VERTICAL_TILT_STORAGE_KEY] as number;
+
+        if (windowCoveringConfiguration.hasHorizontalTilt === true && cachedHorizontalTiltAngle !== undefined) {
+          HorizontalTiltAngle = cachedHorizontalTiltAngle;
+        }
+        if (windowCoveringConfiguration.hasVerticalTilt === true && cachedVerticalTiltAngle !== undefined) {
+          VerticalTiltAngle = cachedVerticalTiltAngle;
+        }
       }
     }
 

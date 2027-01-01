@@ -24,12 +24,15 @@ export class Microphone extends Accessory {
     // First configure the device based on the accessory details
     Volume = this.accessoryConfiguration.microphone.volume;
 
-    const accessoryState: string = this.loadAccessoryState(this.storagePath);
-    if (!this.isEmptyAccessoryState(accessoryState)) {
-      const cachedMute = accessoryState[this.muteStorageKey] as boolean;
+    if (this.accessoryConfiguration.accessoryIsStateful) {
+      const accessoryState = this.loadAccessoryState(this.storagePath);
 
-      if (cachedMute !== undefined) {
-        Mute = cachedMute;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedMute = accessoryState[this.muteStorageKey] as boolean;
+
+        if (cachedMute !== undefined) {
+          Mute = cachedMute;
+        }
       }
     }
 

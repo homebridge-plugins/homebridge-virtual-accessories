@@ -31,18 +31,21 @@ export class AirPurifier extends Accessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const cachedTargetState: number = accessoryState[this.targetStateStorageKey] as number;
-      const cachedRotationSpeed: number = accessoryState[this.rotatioSpeedStorageKey] as number;
 
-      if (cachedState !== undefined) {
-        Active = cachedState;
-      }
-      if (cachedTargetState !== undefined) {
-        TargetAirPurifierState = cachedTargetState;
-      }
-      if (cachedRotationSpeed !== undefined) {
-        RotationSpeed = cachedRotationSpeed;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[this.stateStorageKey] as number;
+        const cachedTargetState: number = accessoryState[this.targetStateStorageKey] as number;
+        const cachedRotationSpeed: number = accessoryState[this.rotatioSpeedStorageKey] as number;
+
+        if (cachedState !== undefined) {
+          Active = cachedState;
+        }
+        if (cachedTargetState !== undefined) {
+          TargetAirPurifierState = cachedTargetState;
+        }
+        if (cachedRotationSpeed !== undefined) {
+          RotationSpeed = cachedRotationSpeed;
+        }
       }
     }
 

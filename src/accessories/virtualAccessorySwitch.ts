@@ -52,29 +52,32 @@ export class Switch extends Accessory {
     if (this.accessoryConfiguration.accessoryIsStateful) {
       this.log.debug(`[${this.accessoryName}] Switch is stateful`);
 
-      const accessoryState: string = this.loadAccessoryState(this.storagePath);
-      const cachedState: boolean = accessoryState[this.stateStorageKey] as boolean;
+      const accessoryState = this.loadAccessoryState(this.storagePath);
 
-      if (cachedState !== undefined) {
-        On = cachedState;
-        this.SensorState = this.determineSensorState();
-      }
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: boolean = accessoryState[this.stateStorageKey] as boolean;
 
-      if (this.accessoryConfiguration.switch.hasResetTimer) {
-        this.log.debug(`[${this.accessoryName}] Switch has reset timer`);
+        if (cachedState !== undefined) {
+          On = cachedState;
+          this.SensorState = this.determineSensorState();
+        }
 
-        const cachedTimerStartTime = accessoryState[this.timerStartTimeStorageKey] as string;
-        const cachedTimerDuration = accessoryState[this.timerDurationStorageKey] as number;
-        const cachedTimerIsRunning = accessoryState[this.timerIsRunningStorageKey] as boolean;
+        if (this.accessoryConfiguration.switch.hasResetTimer) {
+          this.log.debug(`[${this.accessoryName}] Switch has reset timer`);
 
-        this.log.debug(`[${this.accessoryName}] Cached Timer Start Time: ${cachedTimerStartTime}`);
-        this.log.debug(`[${this.accessoryName}] Cached Timer Duration: ${cachedTimerDuration}`);
-        this.log.debug(`[${this.accessoryName}] Cached Timer Is Running: ${cachedTimerIsRunning}`);
+          const cachedTimerStartTime = accessoryState[this.timerStartTimeStorageKey] as string;
+          const cachedTimerDuration = accessoryState[this.timerDurationStorageKey] as number;
+          const cachedTimerIsRunning = accessoryState[this.timerIsRunningStorageKey] as boolean;
 
-        // If the timer was running, calculate elapsed time and set timer for remaining duration
-        if (cachedTimerIsRunning) {
-          this.restoreRunningTimer(cachedTimerStartTime, cachedTimerDuration);
-          this.saveState();
+          this.log.debug(`[${this.accessoryName}] Cached Timer Start Time: ${cachedTimerStartTime}`);
+          this.log.debug(`[${this.accessoryName}] Cached Timer Duration: ${cachedTimerDuration}`);
+          this.log.debug(`[${this.accessoryName}] Cached Timer Is Running: ${cachedTimerIsRunning}`);
+
+          // If the timer was running, calculate elapsed time and set timer for remaining duration
+          if (cachedTimerIsRunning) {
+            this.restoreRunningTimer(cachedTimerStartTime, cachedTimerDuration);
+            this.saveState();
+          }
         }
       }
     }

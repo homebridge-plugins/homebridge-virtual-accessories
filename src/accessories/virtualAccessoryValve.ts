@@ -67,34 +67,38 @@ export class Valve extends Accessory {
     // Restore the running operation independently of the next SetDuration.
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const cachedNextSetDuration: number = accessoryState[this.nextSetDurationStorageKey] as number;
-      if (Number.isInteger(cachedNextSetDuration) && cachedNextSetDuration >= 0 && cachedNextSetDuration <= 3600) {
-        SetDuration = cachedNextSetDuration;
-        this.durationTimer.setDefaultDuration(SetDuration);
-      }
-      if (cachedState === Valve.ACTIVE) {
-        const cachedTimerStartTime: string = accessoryState[this.timerStartTimeStorageKey] as string;
-        const cachedTimerDuration: number = accessoryState[this.timerDurationStorageKey] as number;
-        const cachedTimerIsRunning: boolean = accessoryState[this.timerIsRunningStorageKey] as boolean;
-        if (cachedTimerIsRunning === true && typeof cachedTimerStartTime === 'string' && typeof cachedTimerDuration === 'number' &&
+
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[this.stateStorageKey] as number;
+        const cachedNextSetDuration: number = accessoryState[this.nextSetDurationStorageKey] as number;
+        if (Number.isInteger(cachedNextSetDuration) && cachedNextSetDuration >= 0 && cachedNextSetDuration <= 3600) {
+          SetDuration = cachedNextSetDuration;
+          this.durationTimer.setDefaultDuration(SetDuration);
+        }
+        if (cachedState === Valve.ACTIVE) {
+          const cachedTimerStartTime: string = accessoryState[this.timerStartTimeStorageKey] as string;
+          const cachedTimerDuration: number = accessoryState[this.timerDurationStorageKey] as number;
+          const cachedTimerIsRunning: boolean = accessoryState[this.timerIsRunningStorageKey] as boolean;
+          if (cachedTimerIsRunning === true && typeof cachedTimerStartTime === 'string' && typeof cachedTimerDuration === 'number' &&
             Number.isFinite(cachedTimerDuration) && cachedTimerDuration > 0) {
-          try {
-            Utils.restoreRunningTimer(this.durationTimer, cachedTimerStartTime, cachedTimerDuration, () => this.stopValve(), this.accessoryName, this.log);
+            try {
+              Utils.restoreRunningTimer(this.durationTimer, cachedTimerStartTime, cachedTimerDuration, () => this.stopValve(), this.accessoryName, this.log);
+            }
+            catch (error) {
+              this.log.error(`[${this.accessoryName}] Invalid saved valve timer: ${error}`);
+            }
+            if (this.durationTimer.isTimerRunning()) {
+              Active = Valve.ACTIVE;
+              RemainingDuration = this.durationTimer.getRemainingDuration();
+            }
           }
-          catch (error) {
-            this.log.error(`[${this.accessoryName}] Invalid saved valve timer: ${error}`);
-          }
-          if (this.durationTimer.isTimerRunning()) {
+          else if (cachedTimerIsRunning === false || (cachedTimerIsRunning === undefined && SetDuration === 0)) {
             Active = Valve.ACTIVE;
-            RemainingDuration = this.durationTimer.getRemainingDuration();
           }
-        }
-        else if (cachedTimerIsRunning === false || (cachedTimerIsRunning === undefined && SetDuration === 0)) {
-          Active = Valve.ACTIVE;
         }
       }
-      InUse = Active === Valve.ACTIVE ? Valve.IN_USE : Valve.NOT_IN_USE;
+
+      InUse = (Active === Valve.ACTIVE) ? Valve.IN_USE : Valve.NOT_IN_USE;
     }
 
     // Update the initial state of the accessory

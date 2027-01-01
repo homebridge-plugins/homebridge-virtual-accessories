@@ -71,29 +71,32 @@ export class Lightbulb extends Accessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: boolean = accessoryState[this.stateStorageKey] as boolean;
-      const cachedBrightness: number = accessoryState[this.brightnessStorageKey] as number;
-      const cachedColorTemperature: number = accessoryState[this.colorTemperatureStorageKey] as number;
-      const cachedHue: number = accessoryState[this.hueStorageKey] as number;
-      const cachedSaturation: number = accessoryState[this.saturationStorageKey] as number;
 
-      if (cachedState !== undefined) {
-        On = cachedState;
-      }
-      if (cachedBrightness !== undefined) {
-        Brightness = cachedBrightness;
-      }
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: boolean = accessoryState[this.stateStorageKey] as boolean;
+        const cachedBrightness: number = accessoryState[this.brightnessStorageKey] as number;
+        const cachedColorTemperature: number = accessoryState[this.colorTemperatureStorageKey] as number;
+        const cachedHue: number = accessoryState[this.hueStorageKey] as number;
+        const cachedSaturation: number = accessoryState[this.saturationStorageKey] as number;
 
-      if (this.type === Lightbulb.AMBIANCE && cachedColorTemperature !== undefined) {
-        ColorTemperature = cachedColorTemperature;
-      }
-
-      if (this.type === Lightbulb.COLOR) {
-        if (cachedHue !== undefined) {
-          Hue = cachedHue;
+        if (cachedState !== undefined) {
+          On = cachedState;
         }
-        if (cachedSaturation !== undefined) {
-          Saturation = cachedSaturation;
+        if (cachedBrightness !== undefined) {
+          Brightness = cachedBrightness;
+        }
+
+        if (this.type === Lightbulb.AMBIANCE && cachedColorTemperature !== undefined) {
+          ColorTemperature = cachedColorTemperature;
+        }
+
+        if (this.type === Lightbulb.COLOR) {
+          if (cachedHue !== undefined) {
+            Hue = cachedHue;
+          }
+          if (cachedSaturation !== undefined) {
+            Saturation = cachedSaturation;
+          }
         }
       }
     }

@@ -31,18 +31,21 @@ export class Speaker extends ExternalAccessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const cachedMute: boolean = accessoryState[this.muteStorageKey] as boolean;
-      const cachedVolume: number = accessoryState[this.volumeStorageKey] as number;
 
-      if (cachedState !== undefined) {
-        Active = cachedState;
-      }
-      if (cachedMute !== undefined) {
-        Mute = cachedMute;
-      }
-      if (cachedVolume !== undefined) {
-        Volume = cachedVolume;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[this.stateStorageKey] as number;
+        const cachedMute: boolean = accessoryState[this.muteStorageKey] as boolean;
+        const cachedVolume: number = accessoryState[this.volumeStorageKey] as number;
+
+        if (cachedState !== undefined) {
+          Active = cachedState;
+        }
+        if (cachedMute !== undefined) {
+          Mute = cachedMute;
+        }
+        if (cachedVolume !== undefined) {
+          Volume = cachedVolume;
+        }
       }
     }
 

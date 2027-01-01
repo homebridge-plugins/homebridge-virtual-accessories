@@ -36,18 +36,21 @@ export class Television extends ExternalAccessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const cachedInputActiveId: number = accessoryState[this.inputActiveIdStorageKey] as number;
-      const cachedConfiguredName: string = accessoryState[this.configuredNameStorageKey] as string;
 
-      if (cachedState !== undefined) {
-        Active = cachedState;
-      }
-      if (cachedInputActiveId !== undefined) {
-        ActiveIdentifier = cachedInputActiveId;
-      }
-      if (cachedConfiguredName !== undefined) {
-        ConfiguredName = cachedConfiguredName;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[this.stateStorageKey] as number;
+        const cachedInputActiveId: number = accessoryState[this.inputActiveIdStorageKey] as number;
+        const cachedConfiguredName: string = accessoryState[this.configuredNameStorageKey] as string;
+
+        if (cachedState !== undefined) {
+          Active = cachedState;
+        }
+        if (cachedInputActiveId !== undefined) {
+          ActiveIdentifier = cachedInputActiveId;
+        }
+        if (cachedConfiguredName !== undefined) {
+          ConfiguredName = cachedConfiguredName;
+        }
       }
     }
 

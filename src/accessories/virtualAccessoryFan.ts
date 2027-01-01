@@ -31,14 +31,17 @@ export class Fan extends Accessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: boolean = accessoryState[this.stateStorageKey] as boolean;
-      const cachedRotationDirection: number = accessoryState[this.rotatioDirectionStorageKey] as number;
-      const cachedRotationSpeed: number = accessoryState[this.rotatioSpeedStorageKey] as number;
 
-      if (cachedState !== undefined && cachedRotationDirection !== undefined && cachedRotationSpeed !== undefined) {
-        On = cachedState;
-        RotationDirection = cachedRotationDirection;
-        RotationSpeed = cachedRotationSpeed;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: boolean = accessoryState[this.stateStorageKey] as boolean;
+        const cachedRotationDirection: number = accessoryState[this.rotatioDirectionStorageKey] as number;
+        const cachedRotationSpeed: number = accessoryState[this.rotatioSpeedStorageKey] as number;
+
+        if (cachedState !== undefined && cachedRotationDirection !== undefined && cachedRotationSpeed !== undefined) {
+          On = cachedState;
+          RotationDirection = cachedRotationDirection;
+          RotationSpeed = cachedRotationSpeed;
+        }
       }
     }
 

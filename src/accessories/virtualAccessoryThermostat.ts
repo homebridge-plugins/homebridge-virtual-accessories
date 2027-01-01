@@ -52,30 +52,33 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedTargetHeatingCoolingState: number = accessoryState[StorageKeys.TargetHeatingCoolingState] as number;
-      const cachedCurrentTemperature: number = accessoryState[StorageKeys.CurrentTemperature] as number;
-      const cachedTargetTemperature: number = accessoryState[StorageKeys.TargetTemperature] as number;
-      const cachedTemperatureDisplayUnits: number = accessoryState[StorageKeys.TemperatureDisplayUnits] as number;
-      const cachedCoolingThresholdTemperature: number = accessoryState[StorageKeys.CoolingThresholdTemperature] as number;
-      const cachedHeatingThresholdTemperature: number = accessoryState[StorageKeys.HeatingThresholdTemperature] as number;
 
-      if (cachedTargetHeatingCoolingState !== undefined) {
-        TargetHeatingCoolingState = cachedTargetHeatingCoolingState;
-      }
-      if (cachedCurrentTemperature !== undefined) {
-        CurrentTemperature = cachedCurrentTemperature;
-      }
-      if (cachedTargetTemperature !== undefined) {
-        TargetTemperature = cachedTargetTemperature;
-      }
-      if (cachedTemperatureDisplayUnits !== undefined) {
-        TemperatureDisplayUnits = cachedTemperatureDisplayUnits;
-      }
-      if (cachedCoolingThresholdTemperature !== undefined) {
-        CoolingThresholdTemperature = cachedCoolingThresholdTemperature;
-      }
-      if (cachedHeatingThresholdTemperature !== undefined) {
-        HeatingThresholdTemperature = cachedHeatingThresholdTemperature;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedTargetHeatingCoolingState: number = accessoryState[StorageKeys.TargetHeatingCoolingState] as number;
+        const cachedCurrentTemperature: number = accessoryState[StorageKeys.CurrentTemperature] as number;
+        const cachedTargetTemperature: number = accessoryState[StorageKeys.TargetTemperature] as number;
+        const cachedTemperatureDisplayUnits: number = accessoryState[StorageKeys.TemperatureDisplayUnits] as number;
+        const cachedCoolingThresholdTemperature: number = accessoryState[StorageKeys.CoolingThresholdTemperature] as number;
+        const cachedHeatingThresholdTemperature: number = accessoryState[StorageKeys.HeatingThresholdTemperature] as number;
+
+        if (cachedTargetHeatingCoolingState !== undefined) {
+          TargetHeatingCoolingState = cachedTargetHeatingCoolingState;
+        }
+        if (cachedCurrentTemperature !== undefined) {
+          CurrentTemperature = cachedCurrentTemperature;
+        }
+        if (cachedTargetTemperature !== undefined) {
+          TargetTemperature = cachedTargetTemperature;
+        }
+        if (cachedTemperatureDisplayUnits !== undefined) {
+          TemperatureDisplayUnits = cachedTemperatureDisplayUnits;
+        }
+        if (cachedCoolingThresholdTemperature !== undefined) {
+          CoolingThresholdTemperature = cachedCoolingThresholdTemperature;
+        }
+        if (cachedHeatingThresholdTemperature !== undefined) {
+          HeatingThresholdTemperature = cachedHeatingThresholdTemperature;
+        }
       }
     }
 

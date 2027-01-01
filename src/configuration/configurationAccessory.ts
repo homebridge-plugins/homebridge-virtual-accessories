@@ -246,16 +246,19 @@ export class AccessoryConfiguration {
     case AccessoryType.AirPurifier:
       return this.isErrorless(this.airPurifier, this.fieldNames.airPurifier!);
     case AccessoryType.Battery:
+      // Accessory is stateful by default
       this.accessoryIsStateful = true;
       return this.isErrorless(this.battery, this.fieldNames.battery!);
     case AccessoryType.Door:
       return this.isErrorless(this.door, this.fieldNames.door!);
     case AccessoryType.Doorbell:
+      // Accessory is stateful by default
       this.accessoryIsStateful = true;
       return this.isErrorless(this.doorbell, this.fieldNames.doorbell!);
     case AccessoryType.Fan:
       return this.isErrorless(this.fan, this.fieldNames.fan!);
     case AccessoryType.FilterMaintenance:
+      // Accessory is stateful by default
       this.accessoryIsStateful = true;
       return this.isErrorless(this.filterMaintenance, this.fieldNames.filterMaintenance!);
     case AccessoryType.GarageDoor:
@@ -269,6 +272,7 @@ export class AccessoryConfiguration {
     case AccessoryType.Lock:
       return this.isErrorless(this.lock, this.fieldNames.lock!);
     case AccessoryType.Microphone:
+      // Accessory is stateful by default
       this.accessoryIsStateful = true;
       return this.isErrorless(this.microphone, this.fieldNames.microphone!);
     case AccessoryType.SecuritySystem:
