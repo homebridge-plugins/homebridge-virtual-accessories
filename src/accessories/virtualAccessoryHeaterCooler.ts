@@ -79,34 +79,37 @@ export class HeaterCooler extends Accessory implements UpdatableMeasurementSenso
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedActive: number = accessoryState[StorageKeys.Active] as number;
-      const cachedCurrentTemperature: number = accessoryState[StorageKeys.CurrentTemperature] as number;
-      const cachedTargetHeaterCoolerState: number = accessoryState[StorageKeys.TargetHeaterCoolerState] as number;
-      const cachedTemperatureDisplayUnits: number = accessoryState[StorageKeys.TemperatureDisplayUnits] as number;
-      const cachedCoolingThresholdTemperature: number = accessoryState[StorageKeys.CoolingThresholdTemperature] as number;
-      const cachedHeatingThresholdTemperature: number = accessoryState[StorageKeys.HeatingThresholdTemperature] as number;
-      const cachedRotationSpeed: number = accessoryState[StorageKeys.RotationSpeed] as number;
 
-      if (cachedActive !== undefined) {
-        Active = cachedActive;
-      }
-      if (cachedCurrentTemperature !== undefined) {
-        CurrentTemperature = cachedCurrentTemperature;
-      }
-      if (cachedTargetHeaterCoolerState !== undefined) {
-        TargetHeaterCoolerState = cachedTargetHeaterCoolerState;
-      }
-      if (cachedTemperatureDisplayUnits !== undefined) {
-        TemperatureDisplayUnits = cachedTemperatureDisplayUnits;
-      }
-      if (cachedCoolingThresholdTemperature !== undefined) {
-        CoolingThresholdTemperature = cachedCoolingThresholdTemperature;
-      }
-      if (cachedHeatingThresholdTemperature !== undefined) {
-        HeatingThresholdTemperature = cachedHeatingThresholdTemperature;
-      }
-      if (cachedRotationSpeed !== undefined) {
-        RotationSpeed = cachedRotationSpeed;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedActive: number = accessoryState[StorageKeys.Active] as number;
+        const cachedCurrentTemperature: number = accessoryState[StorageKeys.CurrentTemperature] as number;
+        const cachedTargetHeaterCoolerState: number = accessoryState[StorageKeys.TargetHeaterCoolerState] as number;
+        const cachedTemperatureDisplayUnits: number = accessoryState[StorageKeys.TemperatureDisplayUnits] as number;
+        const cachedCoolingThresholdTemperature: number = accessoryState[StorageKeys.CoolingThresholdTemperature] as number;
+        const cachedHeatingThresholdTemperature: number = accessoryState[StorageKeys.HeatingThresholdTemperature] as number;
+        const cachedRotationSpeed: number = accessoryState[StorageKeys.RotationSpeed] as number;
+
+        if (cachedActive !== undefined) {
+          Active = cachedActive;
+        }
+        if (cachedCurrentTemperature !== undefined) {
+          CurrentTemperature = cachedCurrentTemperature;
+        }
+        if (cachedTargetHeaterCoolerState !== undefined) {
+          TargetHeaterCoolerState = cachedTargetHeaterCoolerState;
+        }
+        if (cachedTemperatureDisplayUnits !== undefined) {
+          TemperatureDisplayUnits = cachedTemperatureDisplayUnits;
+        }
+        if (cachedCoolingThresholdTemperature !== undefined) {
+          CoolingThresholdTemperature = cachedCoolingThresholdTemperature;
+        }
+        if (cachedHeatingThresholdTemperature !== undefined) {
+          HeatingThresholdTemperature = cachedHeatingThresholdTemperature;
+        }
+        if (cachedRotationSpeed !== undefined) {
+          RotationSpeed = cachedRotationSpeed;
+        }
       }
     }
 

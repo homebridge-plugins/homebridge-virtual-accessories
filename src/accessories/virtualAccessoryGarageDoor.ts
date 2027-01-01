@@ -52,17 +52,20 @@ export class GarageDoor extends Accessory implements UpdatableObstruction {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
+
+      if (!this.isEmptyAccessoryState(accessoryState)) {
       // Restore the effective destination without resuming movement. Older files only stored current state.
-      const cachedState: number = (accessoryState[this.targetStorageKey] !== undefined) ? accessoryState[this.targetStorageKey] : accessoryState[this.stateStorageKey];
-      // Obstruction is only ever set by webhook, so nothing would restore it after a restart
-      const cachedObstruction: boolean = accessoryState[this.obstructionStorageKey];
+        const cachedState: number = (accessoryState[this.targetStorageKey] !== undefined) ? accessoryState[this.targetStorageKey] : accessoryState[this.stateStorageKey];
+        // Obstruction is only ever set by webhook, so nothing would restore it after a restart
+        const cachedObstruction: boolean = accessoryState[this.obstructionStorageKey];
 
-      if (cachedState !== undefined) {
-        GarageDoorCurrentState = cachedState;
-      }
+        if (cachedState !== undefined) {
+          GarageDoorCurrentState = cachedState;
+        }
 
-      if (typeof cachedObstruction === 'boolean') {
-        ObstructionDetected = cachedObstruction;
+        if (typeof cachedObstruction === 'boolean') {
+          ObstructionDetected = cachedObstruction;
+        }
       }
     }
 

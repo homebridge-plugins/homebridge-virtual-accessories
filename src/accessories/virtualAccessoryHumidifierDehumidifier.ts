@@ -67,30 +67,33 @@ export class HumidifierDehumidifier extends Accessory implements UpdatableMeasur
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[StorageKeys.Active] as number;
-      const cachedCurrentRelativeHumidity: number = accessoryState[StorageKeys.CurrentRelativeHumidity] as number;
-      const cachedTargetHumidifierDehumidifierState: number = accessoryState[StorageKeys.TargetHumidifierDehumidifierState] as number;
-      const cachedRelativeHumidityHumidifierThreshold: number = accessoryState[StorageKeys.RelativeHumidityHumidifierThreshold] as number;
-      const cachedRelativeHumidityDehumidifierThreshold: number = accessoryState[StorageKeys.RelativeHumidityDehumidifierThreshold] as number;
-      const cachedRotationSpeed: number = accessoryState[StorageKeys.RotationSpeed] as number;
 
-      if (cachedState !== undefined) {
-        Active = cachedState;
-      }
-      if (cachedCurrentRelativeHumidity !== undefined) {
-        CurrentRelativeHumidity = cachedCurrentRelativeHumidity;
-      }
-      if (cachedTargetHumidifierDehumidifierState !== undefined) {
-        TargetHumidifierDehumidifierState = cachedTargetHumidifierDehumidifierState;
-      }
-      if (cachedRelativeHumidityDehumidifierThreshold !== undefined) {
-        RelativeHumidityDehumidifierThreshold = cachedRelativeHumidityDehumidifierThreshold;
-      }
-      if (cachedRelativeHumidityHumidifierThreshold !== undefined) {
-        RelativeHumidityHumidifierThreshold = cachedRelativeHumidityHumidifierThreshold;
-      }
-      if (cachedRotationSpeed !== undefined) {
-        RotationSpeed = cachedRotationSpeed;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[StorageKeys.Active] as number;
+        const cachedCurrentRelativeHumidity: number = accessoryState[StorageKeys.CurrentRelativeHumidity] as number;
+        const cachedTargetHumidifierDehumidifierState: number = accessoryState[StorageKeys.TargetHumidifierDehumidifierState] as number;
+        const cachedRelativeHumidityHumidifierThreshold: number = accessoryState[StorageKeys.RelativeHumidityHumidifierThreshold] as number;
+        const cachedRelativeHumidityDehumidifierThreshold: number = accessoryState[StorageKeys.RelativeHumidityDehumidifierThreshold] as number;
+        const cachedRotationSpeed: number = accessoryState[StorageKeys.RotationSpeed] as number;
+
+        if (cachedState !== undefined) {
+          Active = cachedState;
+        }
+        if (cachedCurrentRelativeHumidity !== undefined) {
+          CurrentRelativeHumidity = cachedCurrentRelativeHumidity;
+        }
+        if (cachedTargetHumidifierDehumidifierState !== undefined) {
+          TargetHumidifierDehumidifierState = cachedTargetHumidifierDehumidifierState;
+        }
+        if (cachedRelativeHumidityDehumidifierThreshold !== undefined) {
+          RelativeHumidityDehumidifierThreshold = cachedRelativeHumidityDehumidifierThreshold;
+        }
+        if (cachedRelativeHumidityHumidifierThreshold !== undefined) {
+          RelativeHumidityHumidifierThreshold = cachedRelativeHumidityHumidifierThreshold;
+        }
+        if (cachedRotationSpeed !== undefined) {
+          RotationSpeed = cachedRotationSpeed;
+        }
       }
     }
 

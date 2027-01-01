@@ -36,13 +36,15 @@ export class Doorbell extends Accessory implements TriggerableEventAccessory {
     // First configure the device based on the accessory details
     Volume = this.accessoryConfiguration.doorbell.volume;
 
-    // Accessory is stateful, retrieve stored state
-    const accessoryState: string = this.loadAccessoryState(this.storagePath);
-    if (!this.isEmptyAccessoryState(accessoryState)) {
-      const cachedMute = accessoryState[this.muteStorageKey] as boolean;
+    if (this.accessoryConfiguration.accessoryIsStateful) {
+      const accessoryState = this.loadAccessoryState(this.storagePath);
 
-      if (cachedMute !== undefined) {
-        Mute = cachedMute;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedMute = accessoryState[this.muteStorageKey] as boolean;
+
+        if (cachedMute !== undefined) {
+          Mute = cachedMute;
+        }
       }
     }
 

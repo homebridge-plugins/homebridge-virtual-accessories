@@ -95,15 +95,24 @@ export abstract class Accessory extends CharacteristicUtils {
   protected loadAccessoryState(
     storagePath: string,
   ): any {
-    let contents = this.EMPTY_ACCESSORY_STATE;
-    if (fs.existsSync(storagePath)) {
-      contents = fs.readFileSync(storagePath, 'utf8');
+    try {
+      let contents = this.EMPTY_ACCESSORY_STATE;
+      if (fs.existsSync(storagePath)) {
+        contents = fs.readFileSync(storagePath, 'utf8');
+      }
+
+      const json = JSON.parse(contents);
+      if (json === null) {
+        throw new Error('Saved accessory state is null');
+      }
+
+      this.log.debug(`[${this.accessoryName}] Loading state: ${JSON.stringify(json)}`);
+      return json;
     }
-
-    const json = JSON.parse(contents);
-
-    this.log.debug(`[${this.accessoryName}] Loading state: ${JSON.stringify(json)}`);
-    return json;
+    catch (error) {
+      this.log.warn(`[${this.accessoryName}] Unable to load saved state from "${storagePath}". Using configured defaults. Error: ${error}`);
+      return {};
+    }
   }
 
   private saveAccessoryState(

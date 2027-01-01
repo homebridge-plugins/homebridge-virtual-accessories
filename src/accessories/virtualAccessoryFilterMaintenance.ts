@@ -46,44 +46,47 @@ export class FilterMaintenance extends Accessory {
       this.lifespan,
     );
 
-    const accessoryState: string = this.loadAccessoryState(this.storagePath);
-    if (this.isEmptyAccessoryState(accessoryState)) {
-      // No stored state -> First run
-      this.lifespanTimer.start(
-        this.onTimerExpiredHandler.bind(this),
-      );
-      this.saveState();
-    }
-    else {
-      const cachedTimerStartTime = accessoryState[this.timerStartTimeStorageKey] as string;
-      const cachedTimerDuration = accessoryState[this.timerDurationStorageKey] as number;
-      const cachedTimerIsRunning = accessoryState[this.timerIsRunningStorageKey] as boolean;
+    if (this.accessoryConfiguration.accessoryIsStateful) {
+      const accessoryState = this.loadAccessoryState(this.storagePath);
 
-      if (this.lifespan === cachedTimerDuration) {
-        // If the timer was running, calculate elapsed time and set timer for remaining duration
-        if (cachedTimerIsRunning) {
-          Utils.restoreRunningTimer(
-            this.lifespanTimer,
-            cachedTimerStartTime,
-            cachedTimerDuration,
-            this.onTimerExpiredHandler.bind(this),
-            this.accessoryName,
-            this.log,
-          );
-
-          // Do not store state if the timer was restored!
-          // Store state only when the timer started or reset
-        }
-      }
-      else {
-         
-        this.log.debug(`[${this.accessoryName}] Lifespan was changed from: ${cachedTimerDuration} to: ${this.lifespan}. Restart the timer`);
-
-        // The lifetime was changed, restart the timer
+      if (this.isEmptyAccessoryState(accessoryState)) {
+        // No stored state -> First run
         this.lifespanTimer.start(
           this.onTimerExpiredHandler.bind(this),
         );
         this.saveState();
+      }
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedTimerStartTime = accessoryState[this.timerStartTimeStorageKey] as string;
+        const cachedTimerDuration = accessoryState[this.timerDurationStorageKey] as number;
+        const cachedTimerIsRunning = accessoryState[this.timerIsRunningStorageKey] as boolean;
+
+        if (this.lifespan === cachedTimerDuration) {
+        // If the timer was running, calculate elapsed time and set timer for remaining duration
+          if (cachedTimerIsRunning) {
+            Utils.restoreRunningTimer(
+              this.lifespanTimer,
+              cachedTimerStartTime,
+              cachedTimerDuration,
+              this.onTimerExpiredHandler.bind(this),
+              this.accessoryName,
+              this.log,
+            );
+
+          // Do not store state if the timer was restored!
+          // Store state only when the timer started or reset
+          }
+        }
+        else {
+         
+          this.log.debug(`[${this.accessoryName}] Lifespan was changed from: ${cachedTimerDuration} to: ${this.lifespan}. Restart the timer`);
+
+          // The lifetime was changed, restart the timer
+          this.lifespanTimer.start(
+            this.onTimerExpiredHandler.bind(this),
+          );
+          this.saveState();
+        }
       }
     }
 

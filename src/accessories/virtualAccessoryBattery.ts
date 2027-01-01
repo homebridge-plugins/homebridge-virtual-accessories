@@ -32,18 +32,20 @@ export class Battery extends Accessory implements UpdatableChargingStatus {
     ChargingState = this.accessoryConfiguration.battery.isRechargeable ? Battery.NOT_CHARGING : Battery.NOT_CHARGEABLE;
     this.lowLevelThreshold = this.accessoryConfiguration.battery.lowLevelThreshold;
 
-    // Accessory is stateful, retrieve stored state
-    const accessoryState: string = this.loadAccessoryState(this.storagePath);
-    if (!this.isEmptyAccessoryState(accessoryState)) {
-      const cachedBatteryLevel = accessoryState[this.batteryLevelStorageKey] as number;
-      const cachedChargingState = accessoryState[this.chargingStateStorageKey] as number;
+    if (this.accessoryConfiguration.accessoryIsStateful) {
+      const accessoryState = this.loadAccessoryState(this.storagePath);
 
-      if (cachedBatteryLevel !== undefined) {
-        BatteryLevel = cachedBatteryLevel;
-      }
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedBatteryLevel = accessoryState[this.batteryLevelStorageKey] as number;
+        const cachedChargingState = accessoryState[this.chargingStateStorageKey] as number;
 
-      if (cachedChargingState !== undefined) {
-        ChargingState = cachedChargingState;
+        if (cachedBatteryLevel !== undefined) {
+          BatteryLevel = cachedBatteryLevel;
+        }
+
+        if (cachedChargingState !== undefined) {
+          ChargingState = cachedChargingState;
+        }
       }
     }
 

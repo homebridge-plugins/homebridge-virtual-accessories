@@ -35,22 +35,25 @@ export class SmartSpeaker extends ExternalAccessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const cachedMute: boolean = accessoryState[this.muteStorageKey] as boolean;
-      const cachedVolume: number = accessoryState[this.volumeStorageKey] as number;
-      const cachedConfiguredName: string = accessoryState[this.configuredNameStorageKey] as string;
 
-      if (cachedState !== undefined) {
-        CurrentMediaState = cachedState;
-      }
-      if (cachedMute !== undefined) {
-        Mute = cachedMute;
-      }
-      if (cachedVolume !== undefined) {
-        Volume = cachedVolume;
-      }
-      if (cachedConfiguredName !== undefined) {
-        ConfiguredName = cachedConfiguredName;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[this.stateStorageKey] as number;
+        const cachedMute: boolean = accessoryState[this.muteStorageKey] as boolean;
+        const cachedVolume: number = accessoryState[this.volumeStorageKey] as number;
+        const cachedConfiguredName: string = accessoryState[this.configuredNameStorageKey] as string;
+
+        if (cachedState !== undefined) {
+          CurrentMediaState = cachedState;
+        }
+        if (cachedMute !== undefined) {
+          Mute = cachedMute;
+        }
+        if (cachedVolume !== undefined) {
+          Volume = cachedVolume;
+        }
+        if (cachedConfiguredName !== undefined) {
+          ConfiguredName = cachedConfiguredName;
+        }
       }
     }
 

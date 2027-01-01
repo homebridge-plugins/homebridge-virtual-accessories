@@ -67,29 +67,32 @@ export class Lock extends Accessory {
     // If the accessory is stateful retrieve stored state
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const cachedSecurityTimeout: number = accessoryState[this.securityTimeoutStorageKey] as number;
-      const cachedLastKnownAction: number = accessoryState[this.lastKnownActionStorageKey] as number;
 
-      const jsonDeviceCredentialPublicKeys: string = accessoryState[this.deviceCredentialPublicKeysStorageKey]; 
-      const cachedDeviceCredentialPublicKeys = (jsonDeviceCredentialPublicKeys !== undefined) ? Utils.jsonToMap(jsonDeviceCredentialPublicKeys) : undefined;
-      const jsonReaderPrivateKeys: string = accessoryState[this.readerPrivateKeysStorageKey];
-      const cachedReaderPrivateKeys = (jsonReaderPrivateKeys !== undefined) ? Utils.jsonToMap(jsonReaderPrivateKeys) : undefined;
+      if (!this.isEmptyAccessoryState(accessoryState)) {
+        const cachedState: number = accessoryState[this.stateStorageKey] as number;
+        const cachedSecurityTimeout: number = accessoryState[this.securityTimeoutStorageKey] as number;
+        const cachedLastKnownAction: number = accessoryState[this.lastKnownActionStorageKey] as number;
 
-      if (cachedState !== undefined) {
-        LockCurrentState = cachedState;
-      }
-      if (cachedSecurityTimeout !== undefined) {
-        LockManagementAutoSecurityTimeout = cachedSecurityTimeout;
-      }
-      if (cachedLastKnownAction !== undefined) {
-        LockLastKnownAction = cachedLastKnownAction;
-      }
-      if (cachedDeviceCredentialPublicKeys !== undefined) {
-        this.deviceCredentialPublicKeys = cachedDeviceCredentialPublicKeys;
-      }
-      if (cachedReaderPrivateKeys !== undefined) {
-        this.readerPrivateKeys = cachedReaderPrivateKeys;
+        const jsonDeviceCredentialPublicKeys: string = accessoryState[this.deviceCredentialPublicKeysStorageKey];
+        const cachedDeviceCredentialPublicKeys = (jsonDeviceCredentialPublicKeys !== undefined) ? Utils.jsonToMap(jsonDeviceCredentialPublicKeys) : undefined;
+        const jsonReaderPrivateKeys: string = accessoryState[this.readerPrivateKeysStorageKey];
+        const cachedReaderPrivateKeys = (jsonReaderPrivateKeys !== undefined) ? Utils.jsonToMap(jsonReaderPrivateKeys) : undefined;
+
+        if (cachedState !== undefined) {
+          LockCurrentState = cachedState;
+        }
+        if (cachedSecurityTimeout !== undefined) {
+          LockManagementAutoSecurityTimeout = cachedSecurityTimeout;
+        }
+        if (cachedLastKnownAction !== undefined) {
+          LockLastKnownAction = cachedLastKnownAction;
+        }
+        if (cachedDeviceCredentialPublicKeys !== undefined) {
+          this.deviceCredentialPublicKeys = cachedDeviceCredentialPublicKeys;
+        }
+        if (cachedReaderPrivateKeys !== undefined) {
+          this.readerPrivateKeys = cachedReaderPrivateKeys;
+        }
       }
     }
 
