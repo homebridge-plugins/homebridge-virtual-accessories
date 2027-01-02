@@ -1054,7 +1054,7 @@
                 },
                 "failureRetryCount": {
                   "title": "Reintentos Antes del Fallo *",
-                  "description": "Número de pings fallidos antes de activar el sensor",
+                  "description": "Número de reintentos de ping tras el primer fallo antes de activar el sensor",
                   "type": "integer",
                   "minimum": 0
                 },

@@ -1054,7 +1054,7 @@
                 },
                 "failureRetryCount": {
                   "title": "Aantal pogingen voor mislukt *",
-                  "description": "Aantal mislukte pings voordat de sensor wordt geactiveerd",
+                  "description": "Aantal nieuwe pingpogingen na de eerste mislukte ping voordat de sensor wordt geactiveerd",
                   "type": "integer",
                   "minimum": 0
                 },

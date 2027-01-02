@@ -187,7 +187,7 @@
   "Host *": "",
   "IP address (142.250.178.4) or domain name (www.google.com) of host to ping": "",
   "Retries Before Failure *": "",
-  "Failed ping count before triggering the sensor": "",
+  "Ping retries after a failure before triggering the sensor": "",
   "Interval Between Pings": "",
   "Interval between pings in minutes - low for crical infrastructure, higher for non-critical devices (default: 1 minute)": "",
   "Disable Trigger": "",

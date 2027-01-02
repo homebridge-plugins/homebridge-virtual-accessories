@@ -1054,7 +1054,7 @@
                 },
                 "failureRetryCount": {
                   "title": "Retries Before Failure *",
-                  "description": "Failed ping count before triggering the sensor",
+                  "description": "Ping retries after a failure before triggering the sensor",
                   "type": "integer",
                   "minimum": 0
                 },
