@@ -33,6 +33,7 @@ export class SunEventsTrigger extends Trigger {
       this.log.info(`[${this.accessoryName}] Sun Events trigger is disabled`);
       return;
     }
+
     const timezone: string = (triggerConfig.zoneId !== undefined) ? triggerConfig.zoneId : Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     this.setupSunEvent(triggerConfig, timezone, sensor);

@@ -6,6 +6,7 @@ import { hap, persistedAccessory } from './helpers/persistedAccessory.js';
 
 const { MotionSensor } = await import('../dist/sensors/virtualSensorMotion.js');
 const { OccupancySensor } = await import('../dist/sensors/virtualSensorOccupancy.js');
+const { Utils } = await import('../dist/utils/utils.js');
 
 for (const [SensorClass, characteristic, type] of [
   [MotionSensor, hap.Characteristic.MotionDetected, 'boolean'],
@@ -37,11 +38,45 @@ test('non-stateful sensors start inactive and do not save webhook updates', (t) 
 });
 
 test('invalid binary updates leave the persisted state untouched', async (t) => {
-  const fixture = persistedAccessory(t, MotionSensor, { sensor: { trigger: 'webhook' } });
+  const fixture = persistedAccessory(t, MotionSensor, {
+    sensor: { trigger: 'webhook' },
+    webhookTrigger: { isDisabled: false },
+  });
   const sensor = fixture.create();
-  sensor.getTrigger().triggerSensor(true, fixture.config.accessoryID);
+  const trigger = sensor.getTrigger();
+  trigger.triggerSensor(true, fixture.config.accessoryID);
+  assert.throws(() => trigger.triggerSensor(false, 'other'), /Invalid accessory id/);
+  assert.throws(() => trigger.triggerSensor('false', fixture.config.accessoryID), /Invalid sensor value/);
   await assert.rejects(sensor.triggerSensorState(0, { sensorConfig: { accessoryID: 'other' } }));
-  await assert.rejects(sensor.triggerSensorState(2, sensor.getTrigger()));
+  await assert.rejects(sensor.triggerSensorState(2, trigger));
+  assert.equal(sensor.getSensorState(), 1);
+  assert.deepEqual(fixture.readState(), { SensorState: 1 });
+});
+
+test('disabled webhook triggers log ignored calls at debug and preserve saved active state', (t) => {
+  const log = { info: t.mock.fn(), debug: t.mock.fn(), warn() {}, error: t.mock.fn() };
+  const fixture = persistedAccessory(t, MotionSensor, {
+    sensor: { trigger: 'webhook' },
+    webhookTrigger: { isDisabled: true },
+  }, 'c', log);
+  fixture.writeState({ SensorState: 1 });
+  const sensor = fixture.create();
+  const trigger = sensor.getTrigger();
+  const update = t.mock.method(sensor, 'triggerSensorState');
+  const disabledMessage = `[${fixture.config.accessoryName}] Webhook trigger is disabled`;
+
+  assert.equal(log.info.mock.calls.filter(call => call.arguments[0] === disabledMessage).length, 1);
+  log.info.mock.resetCalls();
+  log.debug.mock.resetCalls();
+  assert.doesNotThrow(() => trigger.triggerSensor(false, 'other'));
+  assert.doesNotThrow(() => trigger.triggerSensor('false', fixture.config.accessoryID));
+  trigger.triggerSensor(false, fixture.config.accessoryID);
+
+  assert.deepEqual(log.debug.mock.calls.map(call => call.arguments[0]), Array(3).fill(disabledMessage));
+  assert.equal(log.info.mock.callCount(), 0);
+  assert.equal(log.error.mock.callCount(), 0);
+  assert.equal(update.mock.callCount(), 0);
+  assert.equal(sensor.getSensorState(), 1);
   assert.deepEqual(fixture.readState(), { SensorState: 1 });
 });
 
@@ -57,4 +92,20 @@ test('startup sensors trigger and reset without persisting state', async (t) => 
   await setImmediate();
   assert.equal(sensor.getSensorState(), 0);
   assert.equal(existsSync(fixture.storagePath), false);
+});
+
+test('disabled startup sensors schedule no activation or reset and preserve saved state', (t) => {
+  const delay = t.mock.method(Utils, 'delay', async () => {});
+  const log = { info: t.mock.fn(), debug() {}, warn() {}, error() {} };
+  const fixture = persistedAccessory(t, MotionSensor, {
+    sensor: { trigger: 'startup' },
+    startupTrigger: { isDisabled: true },
+  }, 'c', log);
+  fixture.writeState({ SensorState: 0 });
+  const sensor = fixture.create();
+
+  assert.equal(delay.mock.callCount(), 0);
+  assert.equal(sensor.getSensorState(), 0);
+  assert.deepEqual(fixture.readState(), { SensorState: 0 });
+  assert.equal(log.info.mock.calls.filter(call => call.arguments[0].endsWith('Startup trigger is disabled')).length, 1);
 });

@@ -1,3 +1,4 @@
+import { WebhookTriggerConfiguration } from '../../configuration/triggers/configurationWebhookTrigger.js';
 import { InvalidSensorValueType, SensorValueUpdateNotAllowed } from '../../errors.js';
 import { BinarySensor } from '../binarySensor.js';
 import { TriggerableSensor } from '../triggerableSensor.js';
@@ -13,12 +14,26 @@ export class WebhookTrigger extends Trigger implements TriggerableSensor {
     name: string,
   ) {
     super(sensor, name);
+
+    const triggerConfig: WebhookTriggerConfiguration | undefined = this.sensorConfig.webhookTrigger;
+
+    if (triggerConfig?.isDisabled) {
+      this.log.info(`[${this.accessoryName}] Webhook trigger is disabled`);
+      return;
+    }
   }
 
   triggerSensor(
     value: boolean,
     accessoryId: string,
   ): void {
+    const triggerConfig: WebhookTriggerConfiguration | undefined = this.sensorConfig.webhookTrigger;
+
+    if (triggerConfig?.isDisabled) {
+      this.log.debug(`[${this.accessoryName}] Webhook trigger is disabled`);
+      return;
+    }
+
     this.log.debug(`[${this.accessoryName}] Request update triggered state to ${value}`);
 
     if (accessoryId !== this.sensorConfig.accessoryID) {

@@ -103,6 +103,21 @@ test('webhook registration dispatches sensor activation and reset through its re
   assert.equal(f.value(C.MotionDetected), false);
 });
 
+test('disabled webhook triggers still respond successfully without activating or saving state', async (t) => {
+  const f = await fixture(t, MotionSensor, {
+    accessoryType: 'sensor',
+    sensor: { trigger: 'webhook' },
+    webhookTrigger: { isDisabled: true },
+  });
+  f.persistence.writeState({ SensorState: 0 });
+  const response = await f.request('/triggersensor', json({ value: true }));
+
+  assert.equal(response, `Set accessory with id: ${id} to value: true`);
+  await f.request('/triggersensor', json({ value: 'true' }), 400);
+  assert.equal(f.value(C.MotionDetected), false);
+  assert.deepEqual(f.persistence.readState(), { SensorState: 0 });
+});
+
 test('garage obstruction can be set and cleared over HTTP', async (t) => {
   const f = await fixture(t, GarageDoor, { accessoryType: 'garagedoor', garageDoor: { defaultState: 'open' } });
   t.after(() => f.accessory.transitionTimer.stop());
