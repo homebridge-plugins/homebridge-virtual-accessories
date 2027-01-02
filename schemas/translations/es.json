@@ -171,7 +171,7 @@
   "Host *": "Host *",
   "IP address (142.250.178.4) or domain name (www.google.com) of host to ping": "Dirección IP (142.250.178.4) o nombre de dominio (www.google.com) del host al que se hará ping",
   "Retries Before Failure *": "Reintentos Antes del Fallo *",
-  "Failed ping count before triggering the sensor": "Número de pings fallidos antes de activar el sensor",
+  "Ping retries after a failure before triggering the sensor": "Número de reintentos de ping tras el primer fallo antes de activar el sensor",
   "Interval Between Pings": "Intervalo entre Pings",
   "Interval between pings in minutes - low for crical infrastructure, higher for non-critical devices (default: 1 minute)": "Intervalo entre pings en minutos - bajo para infraestructura crítica, más alto para dispositivos no críticos (predeterminado: 1 minuto)",
   "Disable Trigger": "Desactivar Disparador",

@@ -9,6 +9,7 @@ import { ping } from './helpers/pingMock.js';
 register('./helpers/pingLoader.js', import.meta.url);
 const { hap, persistedAccessory } = await import('./helpers/persistedAccessory.js');
 const { MotionSensor } = await import('../dist/sensors/virtualSensorMotion.js');
+const { BinarySensor } = await import('../dist/sensors/binarySensor.js');
 const { shutdownSignal } = await import('../dist/utils/utils.js');
 
 const alive = { success: true, latency: 2, message: '' };
@@ -33,8 +34,10 @@ async function fixture(t, options = {}, lookupResult = { address: '2001:db8::10'
   });
   const sensor = persistedAccessory(t, MotionSensor, {
     sensor: { trigger: 'ping' },
-    pingTrigger: { host: '192.0.2.1', interval: 2, failureRetryCount: 3, isDisabled: false, ...options },
+    pingTrigger: { host: '192.0.2.1', interval: 2, failureRetryCount: 2, isDisabled: false, ...options },
   }).create();
+  const error = t.mock.method(sensor.platform.log, 'error');
+  const triggerSensorState = t.mock.method(sensor, 'triggerSensorState');
   sensor.platform.log.info = message => {
     if (message.includes('Ping trigger is disabled')) { finishSetup(); }
   };
@@ -42,7 +45,11 @@ async function fixture(t, options = {}, lookupResult = { address: '2001:db8::10'
   await setImmediate();
   return {
     lookup,
+    error,
     motion: sensor.service.getCharacteristic(hap.Characteristic.MotionDetected),
+    triggeredCalls() {
+      return triggerSensorState.mock.calls.filter(call => call.arguments[0] === BinarySensor.TRIGGERED).length;
+    },
     async tick() {
       t.mock.timers.tick(120_000);
       await setImmediate();
@@ -50,31 +57,44 @@ async function fixture(t, options = {}, lookupResult = { address: '2001:db8::10'
   };
 }
 
-test('ping failures activate motion at the threshold, stay active, recover and start a fresh streak', async (t) => {
-  const f = await fixture(t);
-  assert.equal(f.motion.value, false);
-  ping.mock.mockImplementation(async () => timeout);
-  await f.tick();
-  await f.tick();
-  assert.equal(f.motion.value, false);
-  await f.tick();
-  assert.equal(f.motion.value, true);
-  await f.tick();
-  assert.equal(f.motion.value, true);
-  const initialPing = 1;
-  const pingCount = 4;
-  assert.deepEqual(ping.mock.calls.map(call => call.arguments), Array(initialPing + pingCount).fill(['192.0.2.1']));
-  assert.equal(f.lookup.mock.callCount(), 0);
-  ping.mock.mockImplementation(async () => alive);
-  await f.tick();
-  assert.equal(f.motion.value, false);
-  ping.mock.mockImplementation(async () => timeout);
-  await f.tick();
-  await f.tick();
-  assert.equal(f.motion.value, false);
-  await f.tick();
-  assert.equal(f.motion.value, true);
-});
+for (const [failureRetryCount, threshold] of [[0, 1], [1, 2], [2, 3]]) {
+  test(`ping with ${failureRetryCount} retries triggers once per streak at failure ${threshold}`, async (t) => {
+    const f = await fixture(t, { failureRetryCount });
+
+    function assertState(motion, triggers) {
+      assert.equal(f.motion.value, motion);
+      assert.equal(f.triggeredCalls(), triggers);
+      assert.equal(f.error.mock.callCount(), triggers);
+    }
+
+    async function failUntilTriggered(triggers) {
+      ping.mock.mockImplementation(async () => timeout);
+      for (let failure = 1; failure < threshold; failure++) {
+        await f.tick();
+        assertState(false, triggers - 1);
+      }
+      await f.tick();
+      assertState(true, triggers);
+      assert.match(f.error.mock.calls.at(-1).arguments[0], /Ping 192\.0\.2\.1: Request timed out$/);
+
+      await f.tick();
+      await f.tick();
+      assertState(true, triggers);
+    }
+
+    assertState(false, 0);
+    await failUntilTriggered(1);
+    const initialPing = 1;
+    const extraFailures = 2;
+    assert.deepEqual(ping.mock.calls.map(call => call.arguments), Array(initialPing + threshold + extraFailures).fill(['192.0.2.1']));
+    assert.equal(f.lookup.mock.callCount(), 0);
+
+    ping.mock.mockImplementation(async () => alive);
+    await f.tick();
+    assertState(false, 1);
+    await failUntilTriggered(2);
+  });
+}
 
 test('a successful ping interrupts a failure streak', async (t) => {
   const f = await fixture(t);
@@ -141,14 +161,24 @@ test('shutdown prevents further network work and preserves active motion', async
   assert.equal(f.motion.value, true);
 });
 
-test('rejected ICMP requests activate motion and a successful request recovers', async (t) => {
+test('unsuccessful results and rejected ICMP requests count toward the same threshold', async (t) => {
   const f = await fixture(t);
-  ping.mock.mockImplementation(async () => { throw new Error('Network is unreachable'); });
-  await f.tick();
+  const rejectPing = async () => { throw new Error('Network is unreachable'); };
+  ping.mock.mockImplementation(rejectPing);
   await f.tick();
   assert.equal(f.motion.value, false);
+  ping.mock.mockImplementation(async () => timeout);
+  await f.tick();
+  assert.equal(f.motion.value, false);
+  assert.equal(f.triggeredCalls(), 0);
+  assert.equal(f.error.mock.callCount(), 0);
+
+  ping.mock.mockImplementation(rejectPing);
   await f.tick();
   assert.equal(f.motion.value, true);
+  assert.equal(f.triggeredCalls(), 1);
+  assert.equal(f.error.mock.callCount(), 1);
+  assert.match(f.error.mock.calls[0].arguments[0], /Ping 192\.0\.2\.1: Network is unreachable$/);
   ping.mock.mockImplementation(async () => alive);
   await f.tick();
   assert.equal(f.motion.value, false);

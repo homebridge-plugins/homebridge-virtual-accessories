@@ -159,7 +159,7 @@ export class PingTrigger extends Trigger {
     }
 
     trigger.log.debug(`[${trigger.accessoryName}] Failure count: ${trigger.failureCount.value}`);
-    if (trigger.failureCount.value === triggerConfig.failureRetryCount) {
+    if (trigger.failureCount.value === triggerConfig.failureRetryCount + 1) {
       trigger.log.debug(`[${trigger.accessoryName}] Reached failure retry count of ${triggerConfig.failureRetryCount}. Triggering sensor`);
 
       // Only log the error when we reach the failure count instead of spamming the logs

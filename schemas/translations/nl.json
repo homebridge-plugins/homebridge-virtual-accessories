@@ -171,7 +171,7 @@
   "Host *": "Host *",
   "IP address (142.250.178.4) or domain name (www.google.com) of host to ping": "IP adres (142.250.178.4) of domain naam (www.google.com) of host om te pingen",
   "Retries Before Failure *": "Aantal pogingen voor mislukt *",
-  "Failed ping count before triggering the sensor": "Aantal mislukte pings voordat de sensor wordt geactiveerd",
+  "Ping retries after a failure before triggering the sensor": "Aantal nieuwe pingpogingen na de eerste mislukte ping voordat de sensor wordt geactiveerd",
   "Interval Between Pings": "Interval Tussen Pings",
   "Interval between pings in minutes - low for crical infrastructure, higher for non-critical devices (default: 1 minute)": "Interval tussen pings in minuten - laag voor kritieke infrastructuur, hoger voor niet-kritieke apparaten (standaard: 1 minuut)",
   "Disable Trigger": "Activering uitschakelen",
