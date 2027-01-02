@@ -11,6 +11,7 @@ import { CharacteristicUtils } from '../characteristicsUtils.js';
 
 import fs from 'fs';
 import path from 'path';
+import { redacter } from '../utils/utils.js';
 
 /**
  * Abstract Accessory
@@ -106,7 +107,7 @@ export abstract class Accessory extends CharacteristicUtils {
         throw new Error('Saved accessory state is null');
       }
 
-      this.log.debug(`[${this.accessoryName}] Loading state: ${JSON.stringify(json)}`);
+      this.log.debug(`[${this.accessoryName}] Loading state: ${JSON.stringify(json, redacter)}`);
       return json;
     }
     catch (error) {
@@ -119,16 +120,18 @@ export abstract class Accessory extends CharacteristicUtils {
     storagePath: string,
     stateJson: string,
   ): void {
-    // Overwrite the existing persistence file
-    this.log.debug(`[${this.accessoryName}] Saving state: ${stateJson}`);
     try {
+      const redactedStateJson = JSON.stringify(JSON.parse(stateJson), redacter);
+
+      // Overwrite the existing persistence file
+      this.log.debug(`[${this.accessoryName}] Saving state: ${redactedStateJson}`);
       fs.writeFileSync(
         storagePath,
         stateJson,
         { encoding: 'utf8', flag: 'w' },
       );
 
-      this.log.debug(`[${this.accessoryName}] Saved state: ${stateJson}`);
+      this.log.debug(`[${this.accessoryName}] Saved state: ${redactedStateJson}`);
     }
     catch (error) {
       this.log.error(`[${this.accessoryName}] Error saving state: ${error}`);

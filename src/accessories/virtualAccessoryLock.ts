@@ -18,15 +18,15 @@ export class Lock extends Accessory {
   private readonly stateStorageKey: string = 'LockState';
   private readonly securityTimeoutStorageKey: string = 'LockAutoSecurityTimeout';
   private readonly lastKnownActionStorageKey: string = 'LockLastKnownAction';
-  private readonly deviceCredentialPublicKeysStorageKey = 'DeviceCredentialPublicKeys';
-  private readonly readerPrivateKeysStorageKey = 'readerPrivateKeys';
+  private readonly deviceCredentialPublicKeysStorageKey: string = 'DeviceCredentialPublicKeys';
+  private readonly readerPrivateKeysStorageKey: string = 'readerPrivateKeys';
 
   // base64 encoded hex "010110020110"; 16 keys each
   private readonly deviceCredentialPublicKeysCount: number = 16;
   private readonly readerPrivateKeysCount: number = 16;
 
-  private deviceCredentialPublicKeys = new Map<string, string>();   // Issuer Key Identifier - Device Credential Public Key
-  private readerPrivateKeys = new Map<string, string>();   // Key Identifier - Reader Private Key
+  private deviceCredentialPublicKeys: Map<string, string> = new Map<string, string>();   // Issuer Key Identifier - Device Credential Public Key
+  private readerPrivateKeys: Map<string, string> = new Map<string, string>();   // Key Identifier - Reader Private Key
 
   private setupHomeKey: boolean;
 
@@ -54,11 +54,11 @@ export class Lock extends Accessory {
     let LockLastKnownAction: number = Lock.UNSECURED_REMOTELY;
     const NFCAccessSupportedConfiguration: string = 'AQEQAgEQ';
 
-
     // First configure the device based on the accessory details
     this.defaultState = this.accessoryConfiguration.lock.defaultState === 'unlocked' ? Lock.UNSECURED : Lock.SECURED;
     // HomeKey appears to be broken right now, so temporarily leaving NFC out if no HomeKey card color is selected
-    const walletKeyColor = (this.accessoryConfiguration.lock.walletKeyColor !== undefined) ? this.accessoryConfiguration.lock.walletKeyColor : undefined;
+    // eslint-disable-next-line max-len
+    const walletKeyColor: string | undefined = (this.accessoryConfiguration.lock.walletKeyColor !== undefined) ? this.accessoryConfiguration.lock.walletKeyColor : undefined;
     this.setupHomeKey = (walletKeyColor === undefined) ? false : true;
 
     LockCurrentState = this.defaultState;
@@ -76,7 +76,8 @@ export class Lock extends Accessory {
         const jsonDeviceCredentialPublicKeys: string = accessoryState[this.deviceCredentialPublicKeysStorageKey];
         const cachedDeviceCredentialPublicKeys = (jsonDeviceCredentialPublicKeys !== undefined) ? Utils.jsonToMap(jsonDeviceCredentialPublicKeys) : undefined;
         const jsonReaderPrivateKeys: string = accessoryState[this.readerPrivateKeysStorageKey];
-        const cachedReaderPrivateKeys = (jsonReaderPrivateKeys !== undefined) ? Utils.jsonToMap(jsonReaderPrivateKeys) : undefined;
+        // eslint-disable-next-line max-len
+        const cachedReaderPrivateKeys: Map<string, string> | undefined = (jsonReaderPrivateKeys !== undefined) ? Utils.jsonToMap(jsonReaderPrivateKeys) : undefined;
 
         if (cachedState !== undefined) {
           LockCurrentState = cachedState;
@@ -127,7 +128,7 @@ export class Lock extends Accessory {
      */
 
     // Creating Lock Management service
-    const lockManagementServiceName = `${this.accessoryName} Management`;
+    const lockManagementServiceName: string = `${this.accessoryName} Management`;
     this.lockManagementService =
       this.accessory.getService(lockManagementServiceName) ||
       this.accessory.addService(ServiceType.LockManagement, lockManagementServiceName, this.accessory.UUID + '-LMS');
@@ -155,7 +156,7 @@ export class Lock extends Accessory {
 
     // Creating Nfc Access service
     if (this.setupHomeKey) {
-      const nfcAccessServiceName = `${this.accessoryName} Nfc Access`;
+      const nfcAccessServiceName: string = `${this.accessoryName} Nfc Access`;
       this.nfcAccessService =
         this.accessory.getService(nfcAccessServiceName) ||
         this.accessory.addService(ServiceType.NFCAccess, nfcAccessServiceName, this.accessory.UUID + '-NFC');
@@ -274,8 +275,9 @@ export class Lock extends Accessory {
     try {
       const response: string = this.processAccessControlPointRequest(NFCAccessControlPoint);
 
-      this.log.debug(`[${this.accessoryName}] Setting NFC Access Control Point: ${NFCAccessControlPoint}`);
-      this.log.debug(`[${this.accessoryName}] NFC Access Control Point Response: "${response}"`);
+      this.log.debug(`[${this.accessoryName}] Setting NFC Access Control Point`);
+      // this.log.debug(`[${this.accessoryName}] Setting NFC Access Control Point: ${NFCAccessControlPoint}`);
+      // this.log.debug(`[${this.accessoryName}] NFC Access Control Point Response: "${response}"`);
 
       return response;
     }
@@ -352,7 +354,7 @@ export class Lock extends Accessory {
     const hexTlvRequest: string = Utils.base64DecodeToHexString(base64TlvRequest);
     const tlvRequest: TLVRequest = new TLVRequest(hexTlvRequest, this.log);
 
-    this.log.debug(`[${this.accessoryName}] hexTlvRequest: "${hexTlvRequest}"`);
+    // this.log.debug(`[${this.accessoryName}] hexTlvRequest: "${hexTlvRequest}"`);
 
     let hexTlvResponse: string = '';
 
@@ -364,7 +366,7 @@ export class Lock extends Accessory {
       this.log.info(`[${this.accessoryName}] Access Control Point: GET Device Credential`);
 
       if (this.deviceCredentialPublicKeys.size > 0) {
-        const issuerKeyIdentifier = this.deviceCredentialPublicKeys.keys().next().value;
+        const issuerKeyIdentifier: string | undefined = this.deviceCredentialPublicKeys.keys().next().value;
 
         if (issuerKeyIdentifier !== undefined) {
           const response: TLVDeviceCredentialResponse = TLVDeviceCredentialResponse.getResponseForGetOperation(issuerKeyIdentifier);
@@ -378,7 +380,7 @@ export class Lock extends Accessory {
       this.log.info(`[${this.accessoryName}] Access Control Point: GET Reader Key`);
 
       if (this.readerPrivateKeys.size > 0) {
-        const readerKeyIdentifier = this.readerPrivateKeys.keys().next().value;
+        const readerKeyIdentifier: string | undefined = this.readerPrivateKeys.keys().next().value;
 
         if (readerKeyIdentifier !== undefined) {
           const response: TLVReaderKeyResponse = TLVReaderKeyResponse.getResponseForGetOperation(readerKeyIdentifier);
@@ -393,11 +395,11 @@ export class Lock extends Accessory {
 
       const request: TLVDeviceCredentialRequest = tlvRequest.requestPayload as TLVDeviceCredentialRequest;
       const issuerKeyIdentifier: string = request.issuerKeyIdentifier!.value as string;
-      const deviceCredentialPublicKey = request.deviceCredentialPublicKey!.value as string;
+      const deviceCredentialPublicKey: string = request.deviceCredentialPublicKey!.value as string;
       // const keyState: number = request.keyState!.value as number;
       // const keyType: number = request.keyType!.value as number;
 
-      let status = TLVUtils.STATUS_SUCCESS;
+      let status: number = TLVUtils.STATUS_SUCCESS;
       if (this.deviceCredentialPublicKeys.size >= this.deviceCredentialPublicKeysCount) {
         status = TLVUtils.STATUS_OUT_OF_RESOURCES;
       }
@@ -408,6 +410,8 @@ export class Lock extends Accessory {
         this.deviceCredentialPublicKeys.set(issuerKeyIdentifier, deviceCredentialPublicKey);
       }
 
+      this.log.debug(`[${this.accessoryName}] ADD Device Credential: "${TLVUtils.getStatusName(status)}"`);
+
       const response: TLVDeviceCredentialResponse = TLVDeviceCredentialResponse.getResponseForAddOperation(issuerKeyIdentifier, status);
       hexTlvResponse = response.toHexString();
 
@@ -417,12 +421,12 @@ export class Lock extends Accessory {
       this.log.info(`[${this.accessoryName}] Access Control Point: ADD Reader Key`);
 
       const request: TLVReaderKeyRequest = tlvRequest.requestPayload as TLVReaderKeyRequest;
-      const readerPrivateKey = request.readerPrivateKey!.value as string;
+      const readerPrivateKey: string = request.readerPrivateKey!.value as string;
       // const keyType: number = request.keyType!.value as number;
       // const unknown: string = request.unknown!.value as string;
 
-      const readerKeyIdentifier = TLVUtils.getReaderIdentifier(readerPrivateKey);
-      let status = TLVUtils.STATUS_SUCCESS;
+      const readerKeyIdentifier: string = TLVUtils.getReaderIdentifier(readerPrivateKey);
+      let status: number = TLVUtils.STATUS_SUCCESS;
       if (this.readerPrivateKeys.size >= this.readerPrivateKeysCount) {
         status = TLVUtils.STATUS_OUT_OF_RESOURCES;
       }
@@ -432,6 +436,8 @@ export class Lock extends Accessory {
       else {
         this.readerPrivateKeys.set(readerKeyIdentifier, readerPrivateKey);
       }
+
+      this.log.debug(`[${this.accessoryName}] ADD Reader Key: "${TLVUtils.getStatusName(status)}"`);
 
       const response: TLVReaderKeyResponse = TLVReaderKeyResponse.getResponseForAddOperation(status);
       hexTlvResponse = response.toHexString();
@@ -446,13 +452,15 @@ export class Lock extends Accessory {
       const issuerKeyIdentifier: string = request.issuerKeyIdentifier!.value as string;
       //const keyIdentifier: number = request.keyIdentifier!.value as number;
 
-      let status = TLVUtils.STATUS_SUCCESS;
+      let status: number = TLVUtils.STATUS_SUCCESS;
       if (this.deviceCredentialPublicKeys.get(issuerKeyIdentifier) === undefined) {
         status = TLVUtils.STATUS_DOES_NOT_EXIST;
       }
       else {
         this.deviceCredentialPublicKeys.delete(issuerKeyIdentifier);
       }
+
+      this.log.debug(`[${this.accessoryName}] REMOVE Device Credential: "${TLVUtils.getStatusName(status)}"`);
 
       const response: TLVDeviceCredentialResponse = TLVDeviceCredentialResponse.getResponseForRemoveOperation(status);
       hexTlvResponse = response.toHexString();
@@ -463,15 +471,17 @@ export class Lock extends Accessory {
       this.log.info(`[${this.accessoryName}] Access Control Point: REMOVE Reader Key`);
 
       const request: TLVReaderKeyRequest = tlvRequest.requestPayload as TLVReaderKeyRequest;
-      const keyIdentifier = request.keyIdentifier!.value as string;
+      const keyIdentifier: string = request.keyIdentifier!.value as string;
 
-      let status = TLVUtils.STATUS_SUCCESS;
+      let status: number = TLVUtils.STATUS_SUCCESS;
       if (this.readerPrivateKeys.get(keyIdentifier) === undefined) {
         status = TLVUtils.STATUS_DOES_NOT_EXIST;
       }
       else {
         this.readerPrivateKeys.delete(keyIdentifier);
       }
+
+      this.log.debug(`[${this.accessoryName}] REMOVE Reader Key: "${TLVUtils.getStatusName(status)}"`);
 
       const response: TLVReaderKeyResponse = TLVReaderKeyResponse.getResponseForRemoveOperation(status);
       hexTlvResponse = response.toHexString();
@@ -488,9 +498,9 @@ export class Lock extends Accessory {
     }
     }
 
-    this.log.debug(`[${this.accessoryName}] hexTlvResponse: "${hexTlvResponse}"`);
+    // this.log.debug(`[${this.accessoryName}] hexTlvResponse: "${hexTlvResponse}"`);
 
-    const base64TlvResponse = Utils.hexStringEncodeToBase64(hexTlvResponse);
+    const base64TlvResponse: string = Utils.hexStringEncodeToBase64(hexTlvResponse);
     return base64TlvResponse;
   }
 

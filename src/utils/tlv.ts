@@ -94,6 +94,24 @@ export class TLVUtils {
 
     return first8Bytes.toString('hex');
   }
+
+
+  static getStatusName(status: number): string {
+    let name: string;
+
+    switch (status) {
+    case undefined: { name = 'undefined'; break; }
+    case TLVUtils.STATUS_SUCCESS: { name = 'SUCCESS'; break; }
+    case TLVUtils.STATUS_OUT_OF_RESOURCES: { name = 'OUT OF RESOURCES'; break; }
+    case TLVUtils.STATUS_DUPLICATE: { name = 'DUPLICATE'; break; }
+    case TLVUtils.STATUS_DOES_NOT_EXIST: { name = 'DOES NOT EXIST'; break; }
+    case TLVUtils.STATUS_NOT_SUPPORTED: { name = 'NOT SUPPORTED'; break; }
+    default: { name = status.toString(); }
+    }
+
+    return name;
+  }
+
 }
 
 export class TLV {
