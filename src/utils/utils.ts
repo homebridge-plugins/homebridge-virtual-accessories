@@ -20,6 +20,7 @@ export const redacter = (key: string, value: unknown): unknown => {
   const keys: string[] = [
     'latitude', 'longitude',
     'lat', 'lng',
+    'DeviceCredentialPublicKeys', 'readerPrivateKeys',
   ];
   return keys.includes(key) ? 'XXXXX' : value;
 };
