@@ -10,7 +10,7 @@ import { VirtualLogger, VirtualLogLevel } from './utils/virtualLogger.js';
 import { WebhookServerConfiguration } from './configuration/configurationWebhookServer.js';
 import { WebhookServer } from './webhookServer.js';
 
-import { shutdownSignal } from './utils/utils.js';
+import { redacter, shutdownSignal } from './utils/utils.js';
 
 import * as path from 'path';
 import fs from 'fs';
@@ -84,11 +84,11 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
       [isValid, errorFields] = sensorServerConfig.isValid(prefix);
 
       if (!isValid) {
-        this.log.error(`Sensor Server configuration is invalid: ${JSON.stringify(sensorServerConfig)}`);
+        this.log.error(`Sensor Server configuration is invalid: ${JSON.stringify(sensorServerConfig, redacter)}`);
         this.log.error(`Invalid fields: ${errorFields.toString()}`);
       }
       else {
-        this.log.debug(`Sensor Server configuration is valid: ${JSON.stringify(sensorServerConfig)}`);
+        this.log.debug(`Sensor Server configuration is valid: ${JSON.stringify(sensorServerConfig, redacter)}`);
         
         this.sensorUpdateServer = new WebhookServer(this.log, parseInt(sensorServerConfig!.port));
       }
@@ -149,10 +149,10 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
       this.log.info('No configured accessories');
       configDevices = JSON.parse('[]');
     }
-    this.log.debug(`Found ${configDevices.length} configured accessories: ${JSON.stringify(configDevices)}`);
+    this.log.debug(`Found ${configDevices.length} configured accessories: ${JSON.stringify(configDevices, redacter)}`);
 
     const accessoryConfigurations: AccessoryConfiguration[] = this.deserializeAccessoryConfigurations(configDevices);
-    this.log.debug(`Deserialized accessories: ${JSON.stringify(accessoryConfigurations)}`);
+    this.log.debug(`Deserialized accessories: ${JSON.stringify(accessoryConfigurations, redacter)}`);
 
     const virtualAccessories: Accessory[] = [];
 
@@ -291,25 +291,25 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
 
       // Skip accessory if the configuration is invalid
       if (accessoryConfiguration === undefined) {
-        this.log.error(`Error deserializing: ${JSON.stringify(configDevice)}`);
+        this.log.error(`Error deserializing: ${JSON.stringify(configDevice, redacter)}`);
         this.log.info('Skipping accessory until configuration is fixed');
       }
       else if (accessoryUUIDs.includes(accessoryConfiguration.accessoryID)) {
-        this.log.error(`Found accessory with duplicate ID: ${JSON.stringify(configDevice)}`);
+        this.log.error(`Found accessory with duplicate ID: ${JSON.stringify(configDevice, redacter)}`);
         this.log.info('Skipping accessory until configuration is fixed');
       }
       else {
-        this.log.debug(`Deserialized accessory: ${JSON.stringify(configDevice)}`);
+        this.log.debug(`Deserialized accessory: ${JSON.stringify(configDevice, redacter)}`);
 
         let isValidAccessoryConfiguration: boolean = false;
         let errorFields: string[] = [];
         [isValidAccessoryConfiguration, errorFields] = accessoryConfiguration.isValid();
         if (!isValidAccessoryConfiguration) {
-          this.log.error(`Skipping accessory. Configuration is invalid: ${JSON.stringify(accessoryConfiguration)}`);
+          this.log.error(`Skipping accessory. Configuration is invalid: ${JSON.stringify(accessoryConfiguration, redacter)}`);
           this.log.error(`Invalid fields: ${errorFields.toString()}`);
         }
         else {
-          this.log.debug(`Configuration is valid: ${JSON.stringify(accessoryConfiguration)}`);
+          this.log.debug(`Configuration is valid: ${JSON.stringify(accessoryConfiguration, redacter)}`);
           accessoryConfigurations.push(accessoryConfiguration);
 
           accessoryUUIDs.push(accessoryConfiguration.accessoryID);
