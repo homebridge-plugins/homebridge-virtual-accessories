@@ -2,7 +2,7 @@ import { PingTriggerConfiguration } from '../../configuration/triggers/configura
 import { Trigger } from './trigger.js';
 import { BinarySensor } from '../binarySensor.js';
 
-import { shutdownSignal } from '../../utils/utils.js';
+import { shutdownSignal, Utils } from '../../utils/utils.js';
 
 import dns, { LookupOneOptions } from 'dns';
 import ipaddr from 'ipaddr.js';
@@ -62,8 +62,8 @@ export class PingTrigger extends Trigger {
     if (ipProtocolVersion === this.NOT_IP) {
       // This might be a hostname, so try to resolve it to an IPv4
       // might change this later to be either IPv4 or IPv6
-      const ip: string | void = await this.getIP(triggerConfig.host);
-      if (ip) {
+      const ip: string | undefined = await this.getIP(triggerConfig.host);
+      if (ip !== undefined) {
         ipProtocolVersion = net.isIP(ip);
         triggerConfig.host = ip;
       }
@@ -191,22 +191,31 @@ export class PingTrigger extends Trigger {
     }
   }
 
-  private async getIP(hostname: string): Promise<string | void> {
+  private async getIP(hostname: string): Promise<string | undefined> {
     const options: LookupOneOptions = {
       hints: dns.ADDRCONFIG | dns.V4MAPPED,
       order: 'ipv4first',
     };
-    const response: string | void = await dns.promises.lookup(hostname, options)
-      .then((result: dns.LookupAddress) => {
-        const address: string = result.address;
-        this.sensor.platform.log.info(`[${this.accessoryName}] IP address retrieved for '${hostname}' is '${address}'`);
+    const maxAttempts: number = 5;
+
+    for (let attempt: number = 1; attempt <= maxAttempts && !shutdownSignal.isShuttingDown; attempt++) {
+      try {
+        const { address } = await dns.promises.lookup(hostname, options);
+        this.sensor.platform.log.info(`[${this.accessoryName}] IP address retrieved for '${hostname}': '${address}'`);
         return address;
-      })
-      .catch((error: Error) => {
-        this.sensor.platform.log.error(`[${this.accessoryName}] Error retrieving IP address for '${hostname}': ${error.message}`);
-      });
-  
-    return response;
+      }
+      catch (error) {
+        this.log.debug(`[${this.accessoryName}] DNS lookup ${attempt}/${maxAttempts} failed for '${hostname}': ${error}.`);
+        if (attempt < maxAttempts) {
+          const waitMinutes = 2 ** (attempt - 1);
+          this.log.debug(`[${this.accessoryName}] Retrying in ${waitMinutes} minute(s)`);
+
+          await Utils.delay(waitMinutes * 60_000, this.accessoryName, this.log);
+        }
+      }
+    }
+
+    return undefined;
   }
 
   private isLocalIP(IP: string): boolean {
