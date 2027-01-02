@@ -2,9 +2,11 @@ import { BinarySensor } from '../binarySensor.js';
 import { SunEventsTriggerConfiguration } from '../../configuration/triggers/configurationSunEventsTrigger.js';
 import { Trigger } from './trigger.js';
 import { Utils } from '../../utils/utils.js';
+import { Validatable } from '../../configuration/validatable.js';
 
 import { Cron } from 'croner';
-import { DateTimeFormatter, LocalDate, LocalDateTime } from '@js-joda/core';
+import { DateTimeFormatter, LocalDate, LocalDateTime, LocalTime, ZoneId } from '@js-joda/core';
+import '@js-joda/timezone';
 import { Type, deserialize } from 'typeserializer';
 import 'reflect-metadata';
 
@@ -16,7 +18,7 @@ export class SunEventsTrigger extends Trigger {
   private SunTimesURL = (latitude: string, longitude: string, timezone: string, date: string) =>
     `https://api.sunrisesunset.io/json?time_format=24&lat=${latitude}&lng=${longitude}&timezone=${timezone}&date=${date}`;
 
-  private triggerCronJob!: Cron;
+  private triggerCronJob?: Cron;
   private dataCronJob!: Cron;
 
   constructor(
@@ -49,7 +51,7 @@ export class SunEventsTrigger extends Trigger {
         unref: true,
       },
       (async () => {
-        this.log.debug(`[${this.accessoryName}] Matched data cron job pattern '${pattern}'. Triggering sensor`);
+        this.log.debug(`[${this.accessoryName}] Matched cron job pattern for sun data fetch: '${pattern}'. Setting up event trigger.`);
 
         this.setupSunEvent(triggerConfig, timezone, sensor);
 
@@ -74,7 +76,7 @@ export class SunEventsTrigger extends Trigger {
     triggerConfig: SunEventsTriggerConfiguration,
     timezone: string,
     sensor: BinarySensor,
-  ) {
+  ): Promise<void> {
     const today: string = LocalDate.now().toString();
     this.log.debug(`[${this.accessoryName}] Today: ${today}`);
 
@@ -82,8 +84,9 @@ export class SunEventsTrigger extends Trigger {
       .then(
         (async (response: SunEventsResponse | undefined) => {
           if (response !== undefined) {
-            if (response.status !== SunEventsResponse.OK) {
-              this.log.error(`[${this.accessoryName}] Sunrise/sunset server returned error response: ${response.status}`);
+            if (response.results.sun_status !== 'normal') {
+              this.triggerCronJob?.stop();
+              this.triggerCronJob = undefined;
             }
             else {
               await this.setupTriggerCron(triggerConfig.event, triggerConfig.offset, response.results, sensor);
@@ -146,10 +149,15 @@ export class SunEventsTrigger extends Trigger {
     } while ((dataFetchResponse === undefined || !dataFetchResponse.ok) && attempts < maxAttempts);
 
     if (!gaveUp) {
-      dataResponse = await dataFetchResponse!.text();
-      this.log.debug(`[${this.accessoryName}] Fetched sunrise/sunset data: ${(dataResponse)}`);
+      try {
+        dataResponse = await dataFetchResponse!.text();
+        this.log.debug(`[${this.accessoryName}] Fetched sunrise/sunset data: ${(dataResponse)}`);
 
-      response = this.desrializeSunEventsResponse(dataResponse);
+        response = this.desrializeSunEventsResponse(dataResponse);
+      }
+      catch(error) {
+        this.log.error(`[${this.accessoryName}] Error fetching response data: ${JSON.stringify(error)}`);
+      }
     }
 
     return response;
@@ -161,7 +169,19 @@ export class SunEventsTrigger extends Trigger {
     let response: SunEventsResponse | undefined;
 
     try {
-      response = deserialize(dataResponse, SunEventsResponse);
+      const deserializedResponse: unknown = deserialize(dataResponse, SunEventsResponse);
+      if (!(deserializedResponse instanceof SunEventsResponse)) {
+        this.log.error(`[${this.accessoryName}] Invalid sunrise/sunset response fields: response`);
+        return undefined;
+      }
+
+      const [isValid, errorFields] = deserializedResponse.isValid('response');
+      if (!isValid) {
+        this.log.error(`[${this.accessoryName}] Invalid sunrise/sunset response fields: ${errorFields.join(', ')}`);
+        return undefined;
+      }
+
+      response = deserializedResponse;
     }
     catch (error) {
       this.log.error(`[${this.accessoryName}] Error deserializing response data: ${JSON.stringify(error)}`);
@@ -176,17 +196,17 @@ export class SunEventsTrigger extends Trigger {
     offset: number,
     dailyDetails: DailyDetails,
     sensor: BinarySensor,
-  ) {
-    let eventTime: string | undefined;
+  ): Promise<void> {
+    let eventTime: string;
     switch (event) {
     case 'sunrise':
-      eventTime = dailyDetails.sunrise;
+      eventTime = dailyDetails.sunrise as string;
       break;
     case 'sunset':
-      eventTime = dailyDetails.sunset;
+      eventTime = dailyDetails.sunset as string;
       break;
     case 'goldenhour':
-      eventTime = dailyDetails.golden_hour;
+      eventTime = dailyDetails.golden_hour as string;
       break;
     default:
       this.log.error(`[${this.accessoryName}] Error creating sunrise/sunset trigger. Invalid event: ${event}`);
@@ -236,23 +256,80 @@ export class SunEventsTrigger extends Trigger {
   }
 }
 
-class DailyDetails {
+class DailyDetails implements Validatable {
 
   date!: string;
-  sunrise!: string;
-  sunset!: string;
-  first_light!: string;
-  last_light!: string;
-  dawn!: string;
-  dusk!: string;
-  solar_noon!: string;
-  golden_hour!: string;
-  day_length!: string;
+  sunrise!: string | null;
+  sunset!: string | null;
+  // first_light!: string;
+  // last_light!: string;
+  // dawn!: string;
+  // dusk!: string;
+  // solar_noon!: string;
+  golden_hour!: string | null;
+  // day_length!: string;
   timezone!: string;
-  utc_offset!: string;
+  // utc_offset!: string;
+  sun_status!: string;
+
+  isValid(prefix: string): [boolean, string[]] {
+    const errorFields: string[] = [];
+
+    if (!DailyDetails.isValidDate(this.date)) {
+      errorFields.push(`${prefix}.date`);
+    }
+
+    if (typeof this.timezone !== 'string' || !ZoneId.getAvailableZoneIds().includes(this.timezone)) {
+      errorFields.push(`${prefix}.timezone`);
+    }
+
+    const isPolar = this.sun_status === 'midnight_sun' || this.sun_status === 'polar_night';
+    if (this.sun_status !== 'normal' && !isPolar) {
+      errorFields.push(`${prefix}.sun_status`);
+    }
+    for (const field of ['sunrise', 'sunset', 'golden_hour'] as const) {
+      const time = this[field];
+      if (isPolar && (time === null)) {
+        continue;
+      }
+      if (!DailyDetails.isValidTime(time)) {
+        errorFields.push(`${prefix}.${field}`);
+      }
+    }
+
+    return [errorFields.length === 0, errorFields];
+  }
+
+  private static isValidDate(date: unknown): boolean {
+    if (typeof date !== 'string') {
+      return false;
+    }
+
+    try {
+      LocalDate.parse(date);
+      return true;
+    }
+    catch {
+      return false;
+    }
+  }
+
+  private static isValidTime(time: unknown): boolean {
+    if (typeof time !== 'string') {
+      return false;
+    }
+
+    try {
+      LocalTime.parse(time);
+      return true;
+    }
+    catch {
+      return false;
+    }
+  }
 }
 
-class SunEventsResponse {
+class SunEventsResponse implements Validatable {
 
   static readonly OK: string = 'OK';
 
@@ -260,4 +337,22 @@ class SunEventsResponse {
     results!: DailyDetails;
 
   status!: string;
+
+  isValid(prefix: string): [boolean, string[]] {
+    const errorFields: string[] = [];
+
+    if (this.status !== SunEventsResponse.OK) {
+      errorFields.push(`${prefix}.status`);
+    }
+
+    if (this.results instanceof DailyDetails) {
+      const [, resultErrors] = this.results.isValid(`${prefix}.results`);
+      errorFields.push(...resultErrors);
+    }
+    else {
+      errorFields.push(`${prefix}.results`);
+    }
+
+    return [errorFields.length === 0, errorFields];
+  }
 }
