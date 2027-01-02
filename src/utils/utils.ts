@@ -14,6 +14,19 @@ export const shutdownSignal = {
 };
 
 /**
+ * Configuration redacter for JSON.stringify and Utils.redactUrl
+ */
+export const redacter = (key: string, value: unknown): unknown => {
+  const keys: string[] = [
+    'latitude', 'longitude',
+    'lat', 'lng',
+  ];
+  return keys.includes(key) ? 'XXXXX' : value;
+};
+
+
+
+/**
  * Utils
  */
 export class Utils {
@@ -235,5 +248,21 @@ export class Utils {
       callback,
       timeRemaining,
     );
+  }
+
+  static redactUrl(
+    rawUrl: string,
+    replacer: (key: string, value: unknown) => unknown,
+  ): string {
+    const url: URL = new URL(rawUrl);
+
+    for (const [key, value] of url.searchParams.entries()) {
+      const replacement: string = replacer(key, value) as string;
+      if (replacement !== value) {
+        url.searchParams.set(key, replacement);
+      }
+    }
+
+    return url.toString();
   }
 }

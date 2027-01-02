@@ -1,7 +1,7 @@
 import { BinarySensor } from '../binarySensor.js';
 import { SunEventsTriggerConfiguration } from '../../configuration/triggers/configurationSunEventsTrigger.js';
 import { Trigger } from './trigger.js';
-import { Utils } from '../../utils/utils.js';
+import { redacter, Utils } from '../../utils/utils.js';
 import { Validatable } from '../../configuration/validatable.js';
 
 import { Cron } from 'croner';
@@ -15,7 +15,7 @@ import 'reflect-metadata';
  */
 export class SunEventsTrigger extends Trigger {
 
-  private SunTimesURL = (latitude: string, longitude: string, timezone: string, date: string) =>
+  private SunTimesURL = (latitude: string, longitude: string, timezone: string, date: string): string =>
     `https://api.sunrisesunset.io/json?time_format=24&lat=${latitude}&lng=${longitude}&timezone=${timezone}&date=${date}`;
 
   private triggerCronJob?: Cron;
@@ -104,8 +104,9 @@ export class SunEventsTrigger extends Trigger {
   ): Promise<SunEventsResponse | undefined> {
     let response: SunEventsResponse | undefined;
 
-    const request = new Request(this.SunTimesURL(latitude, longitude, timezone, date), { method: 'GET' });
-    this.log.debug(`[${this.accessoryName}] Requesting sunrise/sunset data from: ${(request.url)}`);
+    const url: string = this.SunTimesURL(latitude, longitude, timezone, date);
+    const request = new Request(url, { method: 'GET' });
+    this.log.debug(`[${this.accessoryName}] Requesting sunrise/sunset data from: ${(Utils.redactUrl(url, redacter))}`);
 
     const maxAttempts: number = 5;
     const waitMinutes: number = 2;
